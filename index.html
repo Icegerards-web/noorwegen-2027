@@ -73,6 +73,8 @@ h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-hei
 #top button{background:rgba(12,29,41,.88);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:99px;padding:0 16px;min-height:44px;font-weight:700}
 #vwarn{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:120;width:min(560px,94vw);display:flex;gap:10px;align-items:flex-start;background:#ffe9a8;color:#12202b;border:2px solid #e0a100;border-radius:16px;padding:10px 12px;font-size:13.5px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.4)}#vwarn[hidden]{display:none}#vwarn button{flex:none;background:none;border:0;font-weight:800;font-size:16px;min-width:32px;min-height:32px;cursor:pointer;color:#12202b}body.vw #hint{bottom:112px}
 #hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#ffd45a;color:var(--ink);font-weight:700;padding:10px 18px;border-radius:24px;box-shadow:0 6px 0 rgba(12,29,41,.35);transition:opacity .4s;text-align:center;max-width:92vw}
+#cd{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:46;background:rgba(12,29,41,.88);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:99px;padding:10px 18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}@media(max-width:1100px){#cd{display:none}}
+.cdw{display:inline-flex;align-items:center;gap:10px;margin-top:14px;padding:10px 18px;border-radius:99px;background:rgba(6,20,40,.62);border:2px solid rgba(255,255,255,.25);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;backdrop-filter:blur(8px)}.cdw small{font-weight:500;opacity:.8}
 #title{position:absolute;left:16px;bottom:14px;z-index:45;color:#fff;pointer-events:none;text-shadow:0 2px 0 rgba(12,29,41,.55)}
 #title h1{font-size:clamp(22px,3vw,32px)}
 #title span{font-size:13px;opacity:.85}
@@ -209,6 +211,7 @@ a.fr:hover{background:rgba(255,255,255,.07)}
 </head>
 <body>
 <div id="view"><div id="stage"></div></div>
+<div id="cd" aria-live="off" title="Aftellen tot 19 december 00:00 (Amsterdam)">⏳ <span class="cdv"></span></div>
 <div id="title"><h1>Noorwegen 2027</h1><span>30 jul – 6 aug · 10 vrienden · Sunnmøre</span></div>
 <button id="bank" aria-label="Budget, open de rekensom"></button>
 <div id="top"><button id="next0">Start de reis ✈</button><button id="wkb" aria-label="Kies een andere week"></button><button id="sum">Rekensom</button><button id="ideab" hidden aria-label="Ideeënbus">💡<span class="sm2"> Ideeënbus</span></button></div>
@@ -577,10 +580,16 @@ const wv=w=>(wOthers[w]||0)+(myWeek===w?1:0);
 function renderWelcome(){const best=Math.max(...Object.keys(WEEKS).map(wv)),minFl=Math.min(...Object.values(WEEKS).map(w=>w.fl));
 $('wcont').innerHTML=`<div class="wi"><div class="kick" style="color:#7dffc4">Noorwegen 2027 · Sunnmøre · 10 vrienden</div><h1>Wanneer gaan <em>we?</em></h1><p class="lead">Fjorden, besneeuwde bergen en lange lichte avonden. Stem op een week: de prijzen voor vlucht en huisjes zijn echt opgezocht (12 dec 2026) en het budget past zich aan.</p>
 <label class="wnm"><span>Hoe heet je? <small>Je naam is alleen zichtbaar voor de maker</small></span><input id="wname" type="text" maxlength="40" autocomplete="given-name" placeholder="Je voornaam" value="${escA(myName)}"><em id="wnerr" hidden>Vul eerst je naam in, zodat je stemmen bij jou horen.</em></label>
+<div class="cdw">⏳ <span class="cdv"></span> <small>tot 19 dec 00:00</small></div>
 <div class="chips"><span>✈ 7 dagen</span><span>🏠 3 nachten Ålesund</span><span>⛰ 4 nachten in de berg</span><span>👥 10 vrienden</span></div>
 <div class="wks">${Object.entries(WEEKS).map(([k,w])=>{const n=wv(k),tot=STAY1[S.stay1].tot+w.tot2;return `<button class="wk" data-w="${k}" aria-pressed="${myWeek===k||(!myWeek&&S.week===k&&S.wset)}"><span class="wd">${w.d}</span><b>${w.n}</b><span class="wbs">${best>0&&n===best?'<span class="wf">Favoriet van de groep</span>':''}${w.fl===minFl?'<span class="wf" style="background:#7dffc4">Goedkoopste vlucht</span>':''}</span><span class="wvt">♥ ${n} ${n===1?'stem':'stemmen'}</span><span class="wl">Vlucht (KLM): ${eur(w.fl)} p.p.<br>Huisjes: ${eur(tot)} totaal, ${eur(tot/S.n)} p.p.</span><small>Drie nachten in Ålesund (${w.st.alesund.t}), vier nachten in de berghut (${w.st.cabin.t}).</small></button>`}).join('')}</div>
 <div class="row" style="justify-content:center;margin-top:18px"><button class="go" data-wgo>Naar de kaart →</button></div>
-<p class="mute" style="color:#b9cfdb;text-align:center;margin:14px auto 0">${shared?'Stemmen worden gedeeld met iedereen die dit opent.':'Je stem blijft nu alleen op dit apparaat.'} Je kunt later wisselen met de knop rechtsboven.</p></div>`}
+<p class="mute" style="color:#b9cfdb;text-align:center;margin:14px auto 0">${shared?'Stemmen worden gedeeld met iedereen die dit opent.':'Je stem blijft nu alleen op dit apparaat.'} Je kunt later wisselen met de knop rechtsboven.</p></div>`;tickCd()}
+/* countdown to 19 Dec 2026 00:00 Amsterdam time (UTC+1 in winter), shown on the map and the intro page */
+const CDEND=Date.parse('2026-12-19T00:00:00+01:00');
+function tickCd(){const ms=CDEND-Date.now(),t=ms>0?(()=>{const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return `Nog ${d} ${d===1?'dag':'dagen'} ${p(h)}:${p(m)}:${p(x)}`})():'De tijd is om!';
+document.querySelectorAll('.cdv').forEach(e=>{if(e.textContent!==t)e.textContent=t})}
+setInterval(tickCd,1000);
 function openWelcome(){welOn=true;wel.hidden=false;renderWelcome()}
 function applyWeek(w){stopDrive();S.week=w;S.wset=true;const W0=WEEKS[w];S.fl=W0.fl;S.c1=STAY1[S.stay1].c;S.c2=W0.c2;S.vis=[];S.cur='';panelOn=false;overview=false;panel.classList.remove('on');buildNodes();layout();initPlane();upd()}
 const needName=()=>{if(myName.length>=2)return false;const i=$('wname'),er=$('wnerr');if(er)er.hidden=false;if(i)i.focus();return true};
@@ -655,7 +664,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(byId(h)){if(S.cur!==h||!panelOn)open(h)}else if(!h&&panelOn)close()});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,100)});
 
-buildNodes();layout();upd();initVotes();
+buildNodes();layout();upd();tickCd();initVotes();
 if(S.vis.length){$('next0').textContent='Volgende stop →';hintOff()}
 /* the little plane that flies in */
 function initPlane(){const pl=document.createElement('div');pl.style.cssText='position:absolute;z-index:45;pointer-events:none;width:70px;height:36px';pl.innerHTML=`<svg viewBox="0 0 70 36"><path d="M2 20 Q26 6 62 20 Q30 30 2 20Z" fill="#fff"/><path d="M10 19 L2 2 L12 2 L24 18Z" fill="#00a1de"/><path d="M34 24 L50 36 L58 36 L48 22Z" fill="#00a1de"/><circle cx="56" cy="19" r="2.4" fill="#00a1de"/></svg>`;stage.appendChild(pl);
