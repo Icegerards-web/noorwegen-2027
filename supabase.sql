@@ -40,14 +40,15 @@ create table if not exists public.admin_secret (id int primary key default 1 che
 alter table public.admin_secret enable row level security;
 revoke all on public.admin_secret from anon, authenticated;
 -- insert into public.admin_secret (id, code_hash) values (1, '<sha256 of your admin code>');
+drop function if exists public.voter_overview(text);
 create or replace function public.voter_overview(p_code text)
-returns table(name text, week text, up text[], updated_at timestamptz)
+returns table(user_id uuid, name text, week text, up text[], updated_at timestamptz)
 language plpgsql security definer set search_path = public as $$
 begin
   if not exists (select 1 from public.admin_secret a where a.code_hash = encode(sha256(convert_to(coalesce(p_code, ''), 'utf8')), 'hex')) then
     raise exception 'denied' using errcode = '42501';
   end if;
-  return query select coalesce(w.name, '(geen naam)'), v.week, v.up, v.updated_at from public.votes v left join public.voters w on w.user_id = v.user_id order by v.updated_at desc;
+  return query select v.user_id, coalesce(w.name, '(geen naam)'), v.week, v.up, v.updated_at from public.votes v left join public.voters w on w.user_id = v.user_id order by v.updated_at desc;
 end;
 $$;
 revoke all on function public.voter_overview(text) from public;
@@ -100,3 +101,17 @@ end;
 $$;
 revoke all on function public.ideas_overview(text) from public;
 grant execute on function public.ideas_overview(text) to authenticated;
+
+-- Creator tool: delete one voter (their name, votes, ideas and hearts disappear via cascade). Needs the admin code.
+create or replace function public.delete_voter(p_code text, p_user uuid)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.admin_secret a where a.code_hash = encode(sha256(convert_to(coalesce(p_code, ''), 'utf8')), 'hex')) then
+    raise exception 'denied' using errcode = '42501';
+  end if;
+  delete from auth.users where id = p_user;
+end;
+$$;
+revoke all on function public.delete_voter(text, uuid) from public;
+grant execute on function public.delete_voter(text, uuid) to authenticated;
