@@ -52,3 +52,51 @@ end;
 $$;
 revoke all on function public.voter_overview(text) from public;
 grant execute on function public.voter_overview(text) to authenticated;
+
+-- Ideeënbus: everybody reads, each person adds/deletes only their own ideas and hearts (max 10 ideas per person).
+create table if not exists public.ideas (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  text text not null check (char_length(text) between 3 and 280),
+  created_at timestamptz not null default now()
+);
+alter table public.ideas enable row level security;
+create policy "ideas are readable by everyone" on public.ideas for select to anon, authenticated using (true);
+create policy "insert own idea" on public.ideas for insert to authenticated with check (auth.uid() = user_id);
+create policy "delete own idea" on public.ideas for delete to authenticated using (auth.uid() = user_id);
+grant select on public.ideas to anon, authenticated;
+grant insert, delete on public.ideas to authenticated;
+create table if not exists public.idea_votes (
+  idea_id uuid not null references public.ideas(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  primary key (idea_id, user_id)
+);
+alter table public.idea_votes enable row level security;
+create policy "idea votes are readable by everyone" on public.idea_votes for select to anon, authenticated using (true);
+create policy "insert own idea vote" on public.idea_votes for insert to authenticated with check (auth.uid() = user_id);
+create policy "delete own idea vote" on public.idea_votes for delete to authenticated using (auth.uid() = user_id);
+grant select on public.idea_votes to anon, authenticated;
+grant insert, delete on public.idea_votes to authenticated;
+create or replace function public.ideas_limit() returns trigger language plpgsql as $$
+begin
+  if (select count(*) from public.ideas where user_id = new.user_id) >= 10 then
+    raise exception 'maximaal 10 ideeen per persoon' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists ideas_limit_trg on public.ideas;
+create trigger ideas_limit_trg before insert on public.ideas for each row execute function public.ideas_limit();
+-- Creator overview of ideas with names (same admin code as voter_overview)
+create or replace function public.ideas_overview(p_code text)
+returns table(text text, name text, hearts bigint, created_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.admin_secret a where a.code_hash = encode(sha256(convert_to(coalesce(p_code, ''), 'utf8')), 'hex')) then
+    raise exception 'denied' using errcode = '42501';
+  end if;
+  return query select i.text, coalesce(w.name, '(geen naam)'), (select count(*) from public.idea_votes iv where iv.idea_id = i.id), i.created_at from public.ideas i left join public.voters w on w.user_id = i.user_id order by i.created_at desc;
+end;
+$$;
+revoke all on function public.ideas_overview(text) from public;
+grant execute on function public.ideas_overview(text) to authenticated;

@@ -178,6 +178,11 @@ input[type=number]{width:110px;font-size:16px;padding:8px 10px;border:1px solid 
 .node.fan .lk,.node.open .lk{opacity:1;pointer-events:auto;transform:translate(calc(var(--x) + var(--lx) - 14px),calc(var(--y) + var(--ly) - 14px)) scale(1)}
 .lk:hover{background:#fff}.chk{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#1f5a8c}
 #final{position:absolute;inset:0;z-index:100;overflow-y:auto;background:#050d1c;color:#fff;display:flex}#final[hidden]{display:none}
+#ideas{position:absolute;inset:0;z-index:100;overflow-y:auto;background:#050d1c;color:#fff;display:flex}#ideas[hidden]{display:none}#ideab[hidden]{display:none}
+#icont{position:relative;z-index:1;width:100%;display:flex}#icont .wi{padding-bottom:60px;max-width:760px}
+.ibox{display:block;width:100%;min-height:96px;border-radius:14px;border:3px solid rgba(255,255,255,.4);background:rgba(6,20,40,.7);color:#fff;font:inherit;font-size:17px;padding:12px 14px;resize:vertical}.ibox:focus{outline:none;border-color:#ffd45a}
+.idea{background:rgba(6,20,40,.66);border:2px solid rgba(255,255,255,.22);border-radius:16px;padding:12px 14px;margin-top:10px}.idea p{margin:0 0 8px;font-size:17px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}.idea .row{gap:8px}
+.ibtn{min-height:44px;border-radius:99px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-weight:700;padding:0 16px}.ibtn[aria-pressed="true"]{background:#ff6b6b;border-color:#ff6b6b;color:#fff}
 #fcont{position:relative;z-index:1;width:100%;display:flex}#fcont .wi{padding-bottom:60px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:18px}
 .fc{background:rgba(6,20,40,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.22);border-radius:18px;padding:16px}
@@ -197,7 +202,7 @@ a.fr:hover{background:rgba(255,255,255,.07)}
 #panel .hero{height:120px}
 #panel .hero h2{font-size:24px}
 #bank{padding-right:10px}#bank .big{font-size:24px}#bank svg{width:72px;height:66px}
-#bank .sm{display:none}#sum{display:none}#wkb{max-width:38vw}#title{display:none}#top{flex-direction:column;align-items:flex-end}#top button{padding:0 12px;min-height:40px}#bank svg{width:60px;height:73px}
+#bank .sm{display:none}#sum{display:none}#ideab .sm2{display:none}#wkb{max-width:38vw}#title{display:none}#top{flex-direction:column;align-items:flex-end}#top button{padding:0 12px;min-height:40px}#bank svg{width:60px;height:73px}
 .bars div{grid-template-columns:90px 1fr auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -206,11 +211,12 @@ a.fr:hover{background:rgba(255,255,255,.07)}
 <div id="view"><div id="stage"></div></div>
 <div id="title"><h1>Noorwegen 2027</h1><span>30 jul – 6 aug · 10 vrienden · Sunnmøre</span></div>
 <button id="bank" aria-label="Budget, open de rekensom"></button>
-<div id="top"><button id="next0">Start de reis ✈</button><button id="wkb" aria-label="Kies een andere week"></button><button id="sum">Rekensom</button></div>
+<div id="top"><button id="next0">Start de reis ✈</button><button id="wkb" aria-label="Kies een andere week"></button><button id="sum">Rekensom</button><button id="ideab" hidden aria-label="Ideeënbus">💡<span class="sm2"> Ideeënbus</span></button></div>
 <div id="zoom"><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button><button id="zhome" aria-label="Kaart terugzetten" style="font-size:18px">⌂</button></div>
 <div id="vwarn" role="status" hidden><span>⚠ <b>Je stemmen worden niet gedeeld.</b> <span id="vwtxt">Ze blijven alleen op dit apparaat, dus de rest van de groep ziet ze niet. Log in bij Claude, of vraag de maker je uit te nodigen voor de pagina.</span></span><button id="vwx" aria-label="Sluiten">✕</button></div>
 <div id="hint">Klik op het vliegveld om te beginnen. Beweeg over een stop voor de top 3, sleep om rond te kijken, scroll om te zoomen.</div>
 <div id="welcome" hidden role="dialog" aria-modal="true" aria-label="Kies de week"><div class="wbg" aria-hidden="true"><div class="stars"></div><div class="stars s2"></div><div class="au a1"></div><div class="au a2"></div><div class="rays"></div><span class="ss"></span><svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300V190L90 120L150 165L240 80L330 170L420 110L520 175L610 60L700 150L790 100L880 160L1000 90V300Z" fill="#17455c"/><path d="M240 80L262 113L248 106L240 118L228 106L218 113Z M610 60L634 100L620 92L610 106L598 92L586 100Z M420 110L436 136L426 131L420 140L412 131L404 136Z M790 100L808 128L798 123L790 132L782 123L772 128Z" fill="#e8f6ff" opacity=".9"/><path d="M0 300V230L120 170L200 215L330 150L430 220L560 160L690 225L800 175L920 230L1000 200V300Z" fill="#0f3042"/><path d="M0 300V262L140 232L260 270L400 240L520 280L680 245L820 275L1000 250V300Z" fill="#08161f"/><g fill="#050e15"><path d="M60 300l12-34 12 34zM84 300l10-26 10 26zM300 300l11-30 11 30zM322 300l9-24 9 24zM720 300l12-32 12 32zM900 300l10-28 10 28zM925 300l12-36 12 36z"/></g></svg></div><div id="wcont"></div></div>
+<div id="ideas" hidden role="dialog" aria-modal="true" aria-label="Ideeënbus"><div id="icont"></div></div>
 <div id="final" hidden role="dialog" aria-modal="true" aria-label="Het plan en boeken"><div id="fcont"></div></div>
 <aside id="panel" aria-label="Stopinformatie"><button id="x" aria-label="Sluiten">✕</button><div id="pc"></div></aside>
 <script src="config.js"></script>
@@ -463,6 +469,7 @@ async function loadAdm(){const code=($('admcode')||{}).value||'',out=$('admout')
 try{const rows=await vdb.rpc('voter_overview',{p_code:code});const pool={sp:STAY1.p.n,sh:STAY1.h.n};ACT.concat(N.flatMap(x=>x.kids)).forEach(k=>{if(k.id&&k.n)pool[k.id]=k.n});
 const wk=k=>WEEKS[k]?WEEKS[k].d.replace('vr ','').replace('vr ',''):'nog niet gekozen';
 admOut=rows.length?`<p class="mute" style="margin:10px 0 4px">${rows.length} ${rows.length===1?'persoon':'personen'} gestemd</p>`+rows.map(r=>`<div style="padding:8px 0;border-top:1px solid #e3e9ed"><b>${escA(r.name||'(geen naam)')}</b> · week: ${escA(wk(r.week))}<br><small>${(r.up||[]).length?(r.up||[]).map(i=>escA(pool[i]||i)).join(', '):'nog geen hartjes'}</small></div>`).join(''):'<p class="mute">Nog niemand heeft gestemd.</p>'}catch(e){admOut='<p class="mute">Dat lukte niet: controleer de beheercode.</p>'}
+try{const ir=await vdb.rpc('ideas_overview',{p_code:code});admOut+=`<p class="mute" style="margin:14px 0 4px"><b>Ideeënbus</b> (${ir.length})</p>`+(ir.length?ir.map(r=>`<div style="padding:8px 0;border-top:1px solid #e3e9ed">${escA(r.text)}<br><small>${escA(r.name||'(geen naam)')} · ♥ ${r.hearts}</small></div>`).join(''):'<p class="mute">Nog geen ideeën.</p>')}catch(e){}
 out.innerHTML=admOut}
 function renderOverview(){const a=costs(),f=costs(true),n=S.n,tot=sum(a),totF=sum(f),mx=Math.max(...CATS.map(c=>f[c.k]/n),1);
 const left=ORDER.filter(id=>!S.vis.includes(id)&&['vigra','alesund','cabin'].includes(id)).map(id=>byId(id).t);
@@ -508,11 +515,12 @@ async function auth(){if(ses&&ses.at&&ses.exp>Date.now())return ses;
 if(ses&&ses.rt){const r=await fetch(url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:H(),body:JSON.stringify({refresh_token:ses.rt})});if(r.ok){store(await r.json());return ses}}
 const r=await fetch(url+'/auth/v1/signup',{method:'POST',headers:H(),body:'{}'});if(!r.ok)throw new Error('auth '+r.status);store(await r.json());return ses}
 const a=await auth();myId=String(a.id);
-vdb={name:async n=>{const s=await auth();const r=await fetch(url+'/rest/v1/voters?on_conflict=user_id',{method:'POST',headers:H(s.at,{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({user_id:s.id,name:n,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('name '+r.status)},
+vdb={rest:async(m,path,body,prefer)=>{const s=await auth();const r=await fetch(url+'/rest/v1/'+path,{method:m,headers:H(s.at,prefer?{Prefer:prefer}:{}),body:body?JSON.stringify(body):undefined});if(!r.ok){let t='';try{t=(await r.json()).message||''}catch(e){}throw new Error(t||('rest '+r.status))}const t=await r.text();return t?JSON.parse(t):null},
+name:async n=>{const s=await auth();const r=await fetch(url+'/rest/v1/voters?on_conflict=user_id',{method:'POST',headers:H(s.at,{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({user_id:s.id,name:n,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('name '+r.status)},
 rpc:async(fn,args)=>{const s=await auth();const r=await fetch(url+'/rest/v1/rpc/'+fn,{method:'POST',headers:H(s.at),body:JSON.stringify(args)});if(!r.ok)throw new Error('rpc '+r.status);return r.json()},
 doc:()=>({set:async o=>{const s=await auth();const r=await fetch(url+'/rest/v1/votes?on_conflict=user_id',{method:'POST',headers:H(s.at,{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({user_id:s.id,up:o.up,week:o.week||'',updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('write '+r.status)}})};
 const pull=async()=>{try{const s=await auth();const r=await fetch(url+'/rest/v1/votes?select=user_id,up,week',{headers:H(s.at)});if(!r.ok)throw new Error('read '+r.status);const rows=await r.json();onVotes({docs:rows.map(x=>({id:String(x.user_id),data:()=>x}))})}catch(e){shared=false;vstate='off';paintVotes()}};
-if(myName)pushName();await pull();setInterval(()=>{if(!document.hidden)pull()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
+if(myName)pushName();$('ideab').hidden=false;await pull();setInterval(()=>{if(!document.hidden)pull()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
 async function initVotes(){setTimeout(()=>{if(vstate==='pending'){vstate='off';paintVotes()}},8000);try{
 if(!window.claude||!claude.use){if(window.SB&&window.SB.url&&window.SB.key){const t=$('vwtxt');if(t)t.textContent='Ze blijven alleen op dit apparaat, dus de rest van de groep ziet ze niet. Probeer de pagina te herladen.';await initSB();return}vstate='off';paintVotes();return}
 const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u){vstate='off';paintVotes();return}myId=String(await u.id());vdb=d;try{if(await u.can('data.write')===false){writeFail=true}}catch(e){}
@@ -543,6 +551,26 @@ $('fcont').innerHTML=`<div class="wi"><div class="kick" style="color:#7dffc4">No
 <div class="row" style="margin-top:18px"><button class="go" data-fback>Terug naar de kaart</button><button class="ln ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" data-fsum>Naar de rekensom</button></div></div>`}
 function openFinal(){stopDrive();fin.hidden=false;renderFinal();fin.scrollTop=0}
 fin.addEventListener('click',e=>{if(e.target.closest('[data-fback]')){fin.hidden=true}else if(e.target.closest('[data-fsum]')){fin.hidden=true;openSum()}});
+/* ---------- ideeënbus: friends post ideas, everybody can heart them (Supabase only) ---------- */
+const ideasEl=$('ideas');ideasEl.prepend($('welcome').querySelector('.wbg').cloneNode(true));
+let ideas=[],ideaVotes=[],iMsg='';
+function renderIdeasShell(){$('icont').innerHTML=`<div class="wi"><div class="kick" style="color:#7dffc4">Noorwegen 2027 · ideeënbus</div><h1>Heb je een <em>idee?</em></h1><p class="lead">Iets dat we echt moeten doen, eten of bekijken? Gooi het in de bus. Iedereen kan zien wat erin zit en met een hartje laten weten wat hij of zij leuk vindt. Je naam blijft alleen zichtbaar voor de maker.</p>
+<textarea id="itext" class="ibox" maxlength="280" placeholder="Bijvoorbeeld: een picknick op de top van Aksla bij zonsondergang"></textarea>
+<div class="row" style="margin-top:10px;align-items:center"><button class="go" data-ipost>In de bus doen</button><button class="ln ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" data-iback>Terug naar de kaart</button><span id="imsg" class="mute" style="color:#ffd45a"></span></div>
+<h3 style="margin-top:22px">Alle ideeën</h3><div id="ilist"></div></div>`;renderIdeas()}
+function renderIdeas(){const l=$('ilist');if(!l)return;const cnt={},my=new Set();ideaVotes.forEach(v=>{cnt[v.idea_id]=(cnt[v.idea_id]||0)+1;if(String(v.user_id)===myId)my.add(v.idea_id)});
+const list=ideas.slice().sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||String(b.created_at).localeCompare(String(a.created_at)));
+l.innerHTML=list.length?list.map(i=>`<div class="idea"><p>${escA(i.text)}</p><div class="row"><button class="ibtn" data-iv="${i.id}" aria-pressed="${my.has(i.id)}">♥ ${cnt[i.id]||0}</button>${String(i.user_id)===myId?`<button class="ibtn" data-idel="${i.id}">Verwijder</button>`:''}</div></div>`).join(''):'<p class="mute" style="color:#b9cfdb">Nog geen ideeën. Wees de eerste!</p>';
+const m=$('imsg');if(m)m.textContent=iMsg}
+async function pullIdeas(){if(!vdb||!vdb.rest)return;try{const [a,b]=await Promise.all([vdb.rest('GET','ideas?select=id,user_id,text,created_at&order=created_at.desc&limit=300'),vdb.rest('GET','idea_votes?select=idea_id,user_id&limit=5000')]);ideas=a||[];ideaVotes=b||[];renderIdeas()}catch(e){iMsg='Ideeën laden lukt nu niet.';renderIdeas()}}
+function openIdeas(){if(!myName){openWelcome();return}ideasEl.hidden=false;renderIdeasShell();pullIdeas();ideasEl.scrollTop=0}
+$('ideab').onclick=openIdeas;
+setInterval(()=>{if(!ideasEl.hidden&&!document.hidden)pullIdeas()},8000);
+ideasEl.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+try{if(b.hasAttribute('data-iback')){ideasEl.hidden=true;return}
+if(b.hasAttribute('data-ipost')){const t=$('itext'),v=(t.value||'').trim();if(v.length<3){iMsg='Schrijf eerst je idee (minstens 3 tekens).';renderIdeas();return}iMsg='';b.disabled=true;try{await vdb.rest('POST','ideas',{text:v},'return=minimal');t.value='';iMsg='Erin gedaan, bedankt!'}catch(x){iMsg=/10/.test(x.message)?'Je hebt het maximum van 10 ideeën bereikt.':'Plaatsen lukte niet, probeer het zo opnieuw.'}b.disabled=false;await pullIdeas();return}
+if(b.dataset.iv){const id=b.dataset.iv,have=ideaVotes.some(v=>v.idea_id===id&&String(v.user_id)===myId);if(have){ideaVotes=ideaVotes.filter(v=>!(v.idea_id===id&&String(v.user_id)===myId));renderIdeas();await vdb.rest('DELETE','idea_votes?idea_id=eq.'+encodeURIComponent(id)+'&user_id=eq.'+myId)}else{ideaVotes=ideaVotes.concat([{idea_id:id,user_id:myId}]);renderIdeas();await vdb.rest('POST','idea_votes',{idea_id:id},'return=minimal')}await pullIdeas();return}
+if(b.dataset.idel){await vdb.rest('DELETE','ideas?id=eq.'+encodeURIComponent(b.dataset.idel));await pullIdeas()}}catch(x){iMsg='Dat lukte niet, probeer het opnieuw.';pullIdeas()}});
 /* ---------- week vote / welcome ---------- */
 let welOn=false;const wel=$('welcome');
 const wv=w=>(wOthers[w]||0)+(myWeek===w?1:0);
