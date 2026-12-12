@@ -486,11 +486,16 @@ try{mine=new Set(JSON.parse(localStorage.getItem('no27votes')||'[]'))}catch(e){}
 const vc=id=>(others[id]||0)+(mine.has(id)?1:0);
 function paintVotes(){document.querySelectorAll('[data-vote]').forEach(b=>{const id=b.dataset.vote,n=vc(id);b.setAttribute('aria-pressed',mine.has(id));const i=b.querySelector('i');if(i)i.textContent=n;if(b.classList.contains('vbd'))b.style.visibility=n||mine.has(id)?'':'visible'});
 const vw=$('vwarn');if(vw){const show=vstate==='off'&&!vdis;vw.hidden=!show;document.body.classList.toggle('vw',show)}
-const nt=$('vnote');if(nt)nt.textContent=shared?'Stemmen worden gedeeld met iedereen die de kaart opent.':'Je stemmen blijven nu alleen op dit apparaat.'}
+const nt=$('vnote');if(nt)nt.textContent=(shared?'Stemmen worden gedeeld met iedereen die de kaart opent.':'Je stemmen blijven nu alleen op dit apparaat.')+' Met "Ik wil dit" komt een activiteit ook meteen in het budget.'}
 let wt;function pushVotes(){try{localStorage.setItem('no27votes',JSON.stringify([...mine]));if(myWeek)localStorage.setItem('no27week',myWeek)}catch(e){}
 if(!vdb||!myId)return;clearTimeout(wt);wt=setTimeout(()=>{vdb.doc('votes/'+myId).set({up:[...mine],week:myWeek||'',t:Date.now()}).then(()=>{writeFail=false;shared=true;vstate='ok';paintVotes()}).catch(()=>{writeFail=true;shared=false;vstate='off';paintVotes()})},500)}
 function pushName(){clearTimeout(nameT);nameT=setTimeout(()=>{if(vdb&&vdb.name&&myId&&myName)vdb.name(myName).catch(()=>{})},600)}
-function toggleVote(id){if(!myName){openWelcome();return}if(mine.has(id))mine.delete(id);else mine.add(id);paintVotes();pushVotes();if(overview)renderOverview()}
+function toggleVote(id){if(!myName){openWelcome();return}const adding=!mine.has(id);if(adding)mine.add(id);else mine.delete(id);
+/* "Ik wil dit" also puts a priced activity in the budget (and takes it out again when the heart is removed); for an Airbnb it picks that stay */
+const a=ACT.find(x=>x.id===id);let stayChanged=false;
+if(a){if(adding&&!S.acts.includes(id))S.acts=[...S.acts,id];else if(!adding)S.acts=S.acts.filter(x=>x!==id)}
+else if(adding){const sk=Object.keys(STAY1).find(k=>STAY1[k].vid===id);if(sk&&S.stay1!==sk){S.stay1=sk;S.c1=STAY1[sk].c;stayChanged=true}}
+paintVotes();pushVotes();if(stayChanged&&panelOn&&!overview)render();upd();if(overview)renderOverview()}
 const onVotes=snap=>{const o={},wo={A:0,B:0,C:0};let m=null,mw=null;snap.docs.forEach(x=>{const dd=x.data()||{},up=Array.isArray(dd.up)?dd.up:[];if(x.id===myId){m=up;mw=dd.week;return}if(WEEKS[dd.week])wo[dd.week]++;up.forEach(id=>{if(typeof id==='string')o[id]=(o[id]||0)+1})});wOthers=wo;if(!wt&&WEEKS[mw]&&!myWeek)myWeek=mw;
 others=o;if(m&&!wt)mine=new Set(m.filter(x=>typeof x==='string'));shared=!writeFail;vstate=shared?'ok':'off';paintVotes();if(overview)renderOverview();if(welOn)renderWelcome()};
 /* Supabase (used when the page is hosted outside Claude and config.js defines window.SB = {url, key}).
