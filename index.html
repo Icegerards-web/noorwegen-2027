@@ -182,6 +182,16 @@ input[type=number]{width:110px;font-size:16px;padding:8px 10px;border:1px solid 
 .node.fan .lk,.node.open .lk{opacity:1;pointer-events:auto;transform:translate(calc(var(--x) + var(--lx) - 14px),calc(var(--y) + var(--ly) - 14px)) scale(1)}
 .lk:hover{background:#fff}.chk{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#1f5a8c}
 #final{position:absolute;inset:0;z-index:100;overflow-y:auto;background:#050d1c;color:#fff;display:flex}#final[hidden]{display:none}
+#adet{position:fixed;inset:0;z-index:120;background:rgba(5,13,28,.84);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:16px}#adet[hidden]{display:none}
+.dcard{position:relative;background:#fffaf0;color:#12202b;border-radius:18px;max-width:780px;width:100%;overflow:hidden;margin:auto}
+.dx{position:absolute;top:10px;right:10px;z-index:3;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#12202b;color:#fff;font-size:20px;cursor:pointer}
+.dmain{position:relative;background:#12202b;aspect-ratio:16/9;max-height:48vh;width:100%}.dmain img{width:100%;height:100%;object-fit:cover;display:block}
+.dnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(18,32,43,.8);color:#fff;font-size:22px;cursor:pointer}.dnav.l{left:10px}.dnav.r{right:10px}
+.dcap{font-size:12px;color:#5b6b78;padding:6px 16px 4px;min-height:34px}.dcap a{color:#1f5a8c}
+.dth{display:flex;gap:6px;padding:2px 16px 6px;overflow-x:auto}.dth button{flex:0 0 76px;height:56px;border-radius:8px;overflow:hidden;border:3px solid transparent;padding:0;background:#c9d5dc;cursor:pointer}.dth button[aria-pressed=true]{border-color:#e0402f}.dth img{width:100%;height:100%;object-fit:cover;display:block}
+.dbody{padding:8px 18px 22px}.dbody h2{margin:6px 0 8px;font-size:26px;line-height:1.15}.dbody h3{margin:16px 0 4px;font-size:16px}.dbody p{margin:6px 0}
+.dchips{display:flex;flex-wrap:wrap;gap:6px}.dchips span{background:#e8f1f5;border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700}
+.ac button.im{border:0;padding:0;background:#c9d5dc;cursor:zoom-in;display:block}.ac .more{display:inline-block;margin-top:4px;padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:800;color:#1f5a8c;text-decoration:underline;cursor:pointer}
 #ideas{position:absolute;inset:0;z-index:100;overflow-y:auto;background:#050d1c;color:#fff;display:flex}#ideas[hidden]{display:none}#ideab[hidden]{display:none}
 #icont{position:relative;z-index:1;width:100%;display:flex}#icont .wi{padding-bottom:60px;max-width:760px}
 .ibox{display:block;width:100%;min-height:96px;border-radius:14px;border:3px solid rgba(255,255,255,.4);background:rgba(6,20,40,.7);color:#fff;font:inherit;font-size:17px;padding:12px 14px;resize:vertical}.ibox:focus{outline:none;border-color:#ffd45a}
@@ -221,6 +231,7 @@ a.fr:hover{background:rgba(255,255,255,.07)}
 <div id="vwarn" role="status" hidden><span>⚠ <b>Je stemmen worden niet gedeeld.</b> <span id="vwtxt">Ze blijven alleen op dit apparaat, dus de rest van de groep ziet ze niet. Log in bij Claude, of vraag de maker je uit te nodigen voor de pagina.</span></span><button id="vwx" aria-label="Sluiten">✕</button></div>
 <div id="hint">Klik op het vliegveld om te beginnen. Beweeg over een stop voor de top 3, sleep om rond te kijken, scroll om te zoomen.</div>
 <div id="welcome" hidden role="dialog" aria-modal="true" aria-label="Kies de week"><div class="wbg" aria-hidden="true"><div class="stars"></div><div class="stars s2"></div><div class="au a1"></div><div class="au a2"></div><div class="rays"></div><span class="ss"></span><svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300V190L90 120L150 165L240 80L330 170L420 110L520 175L610 60L700 150L790 100L880 160L1000 90V300Z" fill="#17455c"/><path d="M240 80L262 113L248 106L240 118L228 106L218 113Z M610 60L634 100L620 92L610 106L598 92L586 100Z M420 110L436 136L426 131L420 140L412 131L404 136Z M790 100L808 128L798 123L790 132L782 123L772 128Z" fill="#e8f6ff" opacity=".9"/><path d="M0 300V230L120 170L200 215L330 150L430 220L560 160L690 225L800 175L920 230L1000 200V300Z" fill="#0f3042"/><path d="M0 300V262L140 232L260 270L400 240L520 280L680 245L820 275L1000 250V300Z" fill="#08161f"/><g fill="#050e15"><path d="M60 300l12-34 12 34zM84 300l10-26 10 26zM300 300l11-30 11 30zM322 300l9-24 9 24zM720 300l12-32 12 32zM900 300l10-28 10 28zM925 300l12-36 12 36z"/></g></svg></div><div id="wcont"></div></div>
+<div id="adet" hidden role="dialog" aria-modal="true" aria-label="Activiteit"></div>
 <div id="ideas" hidden role="dialog" aria-modal="true" aria-label="Ideeënbus"><div id="icont"></div></div>
 <div id="final" hidden role="dialog" aria-modal="true" aria-label="Het plan en boeken"><div id="fcont"></div></div>
 <aside id="panel" aria-label="Stopinformatie"><button id="x" aria-label="Sluiten">✕</button><div id="pc"></div></aside>
@@ -512,7 +523,7 @@ if(n.id==='vigra')return `<p>De eerste stop. De KLM-vluchten landen rond 23:00, 
 if(n.id==='alesund')return S.m7?`<div class="box"><h3>Geen overnachting hier</h3><p class="mute" style="margin:4px 0 0">In de variant met zeven nachten in de berghut is Ålesund een dagtrip: 50 km en ca. 1u08 rijden enkele reis vanaf de hut, inclusief de veerboot Magerholm–Sykkylven. Dat tel ik mee in de rijtijd, brandstof en veerboot van elke activiteit hier. Wil je toch in de stad slapen, kies dan bovenaan het overzicht (Rekensom) voor "Verdeeld".</p></div>`:carChoice()+stayPick()+stayBox('c1','f1',STAY1[S.stay1]);
 if(n.id==='cabin')return stayBox(S.m7?'c27':'c2','f2',{pf:'cb',n:'Furetun Panorama Huisje',link:'https://www.airbnb.nl/rooms/1835768369623764656',facts:['10 gasten','3 slaapkamers','10 bedden','1 badkamer','Privé-sauna','Open haard','Beamer','Terras','Wasmachine','Wifi','Gratis parkeren'],desc:'"Furetun Panorama Huisje op Fjellsætra" in Sykkylven: het berghuisje met een privé-sauna en een beamer voor filmavonden. Let op: maar één badkamer voor tien mensen.',tot:S.m7?W().c27*7:W().tot2,price:S.m7?'Airbnb-prijs voor 7 nachten ('+ST().cabin.t+' 2027, 10 gasten): {tot} in totaal (ca. €151 per nacht, goedkoper per nacht dan bij 4 nachten), gecheckt op 12 dec 2026. De veerboot Magerholm–Sykkylven kost ca. 88 NOK (± €8) per auto; passagiers gratis.':'Airbnb-prijs voor 4 nachten (2 – 6 aug 2027, 10 gasten): {tot} in totaal, gecheckt op 12 dec 2026. Andere weken kunnen iets afwijken. De veerboot Magerholm–Sykkylven kost ca. 88 NOK (± €8) per auto; passagiers gratis.'});
 return `<p>${n.about}</p>`}
-const actRow=k=>{const tg=k.p!==undefined;return `<div class="ac"><span class="im">${scene(k.img)}</span><span><b>${k.n}</b><small>${k.tag}</small>${k.tm?`<small style="display:block;color:#a8452f">⏱ ${k.tm}</small>`:''}${adj(k).mn?`<small style="display:block;color:#1f5a8c">🚗 ${hm(adj(k).mn)} rijden enkele reis (${adj(k).km} km vanaf ${adj(k).from}) · ca. ${eur(adj(k).km*2*(CARS.find(c=>c.id===S.car)||CARS[0]).lp/100*S.dsl*NOKEUR)} brandstof${(k.fe||adj(k).x)?' + veer':''}${(k.tp==='runde'||k.tp==='geiranger'||k.tp==='saebo')?' (gedeeld met de andere activiteit(en) in dezelfde rit)':''}</small>`:'<small style="display:block;color:#1f5a8c">🚗 Geen autorit nodig</small>'}<small style="display:block;margin-top:2px">${k.d}${k.id==='r1'?' '+W().puffin:''}</small>${k.link?`<a class="chk" href="${k.link}" target="_blank" rel="noopener">Prijs checken en boeken ↗</a>`:''}</span><span class="pr">${tg?(k.p?(k.ca?'ca. ':'')+eur(k.p):'gratis'):''}</span><span class="vr"><button class="vt" data-vote="${k.id}" aria-pressed="false">♥ Ik wil dit <i>0</i></button>${tg?`<button class="vt ad" data-act="${k.id}" aria-pressed="${S.acts.includes(k.id)}">Reken mee in budget</button>`:''}</span></div>`};
+const actRow=k=>{const tg=k.p!==undefined;return `<div class="ac"><button class="im" data-det="${k.id}" aria-label="Foto's en meer informatie: ${escA(k.n)}">${scene(k.img)}</button><span><b>${k.n}</b><small>${k.tag}</small>${k.tm?`<small style="display:block;color:#a8452f">⏱ ${k.tm}</small>`:''}${adj(k).mn?`<small style="display:block;color:#1f5a8c">🚗 ${hm(adj(k).mn)} rijden enkele reis (${adj(k).km} km vanaf ${adj(k).from}) · ca. ${eur(adj(k).km*2*(CARS.find(c=>c.id===S.car)||CARS[0]).lp/100*S.dsl*NOKEUR)} brandstof${(k.fe||adj(k).x)?' + veer':''}${(k.tp==='runde'||k.tp==='geiranger'||k.tp==='saebo')?' (gedeeld met de andere activiteit(en) in dezelfde rit)':''}</small>`:'<small style="display:block;color:#1f5a8c">🚗 Geen autorit nodig</small>'}<small style="display:block;margin-top:2px">${k.d}${k.id==='r1'?' '+W().puffin:''}</small>${k.link?`<a class="chk" href="${k.link}" target="_blank" rel="noopener">Prijs checken en boeken ↗</a><br>`:''}<button class="more" data-det="${k.id}">Foto's en meer info</button></span><span class="pr">${tg?(k.p?(k.ca?'ca. ':'')+eur(k.p):'gratis'):''}</span><span class="vr"><button class="vt" data-vote="${k.id}" aria-pressed="false">♥ Ik wil dit <i>0</i></button>${tg?`<button class="vt ad" data-act="${k.id}" aria-pressed="${S.acts.includes(k.id)}">Reken mee in budget</button>`:''}</span></div>`};
 function actsList(n){if(!n.kids.length)return '';
 const top=n.kids.filter(avail),more=(n.more||[]).filter(avail),hid=n.kids.length+(n.more||[]).length-top.length-more.length;
 return `<h3 style="margin-top:18px">Top 3 hier</h3><p class="mute" style="margin:4px 0 0" id="vnote"></p>${top.length?`<div class="acts">${top.map(actRow).join('')}</div>`:''}${more.length?`<h3 style="margin-top:22px">Meer onder de €30 p.p.</h3><p class="mute" style="margin:4px 0 0">Vijf extra ideeën met een prijs onder de 30 euro per persoon. Rij- en looptijden die niet uit een officiële bron komen, zijn mijn schatting en staan er dan bij.</p><div class="acts">${more.map(actRow).join('')}</div>`:''}${hid?`<div class="box" style="margin-top:14px"><b>${hid} ${hid===1?'activiteit is':'activiteiten zijn'} verborgen</b><p class="mute" style="margin:4px 0 8px">Daar heb je in Ålesund een auto voor nodig, en die hebben jullie in de eerste dagen niet.</p><button class="ln ghost" data-nocar="0">Toch een auto vanaf het vliegveld</button></div>`:''}`}
@@ -710,6 +721,55 @@ function routeD(fromId,toId){const E=LEGS.map(([ai,bi,bend])=>{const a=byId(ai),
 const prev={[fromId]:null},q=[fromId];while(q.length){const u=q.shift();if(u===toId)break;E.forEach(e=>{const v=e.a===u?e.b:e.b===u?e.a:null;if(v&&!(v in prev)){prev[v]=[u,e];q.push(v)}})}
 if(!(toId in prev))return null;const steps=[];for(let c=toId;prev[c];c=prev[c][0])steps.unshift([prev[c][0],prev[c][1]]);
 let d='';steps.forEach(([u,e],i)=>{const fw=e.a===u,P=fw?e.A:e.B,Q=fw?e.B:e.A;if(!i)d+=`M${P.x} ${P.y}`;d+=` Q${e.cx} ${e.cy} ${Q.x} ${Q.y}`});return d}
+/* ---------- activity detail: photo gallery from Wikimedia Commons + extra info ---------- */
+const GQ={a1:['Aksla Ålesund'],a2:['Atlanterhavsparken'],a3:['Alnes lighthouse Godøy'],a4:['Jugendstilsenteret'],a5:['Sunnmøre Museum Borgund'],a6:['Ålesund Jugendstil'],a7:['Sukkertoppen Ålesund'],a8:['Molja Ålesund'],
+r1:['Runde puffin'],r2:['Runde Herøy cliffs'],r3:['Runde fyr'],r4:['Runde miljøsenter'],r5:['Rundebranden'],r6:['Runde Herøy bird cliff'],r7:['Herøy kystmuseum'],r8:['Fosnavåg Herøy'],
+h1:['Slogen Hjørundfjord'],h2:['Hjørundfjord kayak'],h3:['Saksa Hjørundfjord'],h4:['Norangsdalen'],h5:['Lygnstøylsvatnet'],h6:['Sæbø Hjørundfjord'],h7:['Hjørundfjord village'],h8:['Bondalen Ørsta'],
+c1:['Fjellsætra Sykkylven'],c2:['Strandafjellet Stranda'],c3:['Stavekollen Sykkylven'],c4:['Sykkylven Ikornnes'],c5:['Borgundkollen'],c6:['Hovdeåsen'],c7:['Fetvatnet Sykkylven'],c8:['Auremarka Sykkylven'],
+g1:['Geirangerfjord cruise'],g2:['Ørnevegen Geiranger'],g3:['Flydalsjuvet'],g4:['Norsk fjordsenter'],g5:['Dalsnibba'],g6:['Storseterfossen'],g7:['Storfossen Geiranger'],g8:['Geiranger village']};
+const NODEQ={alesund:'Ålesund',runde:'Runde Herøy',hjorund:'Hjørundfjord',cabin:'Sykkylven',geiranger:'Geirangerfjord'};
+const TIPG={hike:'Neem goede wandelschoenen, een regenjas en water mee. Check het weer vooraf (yr.no) en keer om als het omslaat.',mountain:'Neem goede wandelschoenen, een regenjas en water mee. Check het weer vooraf (yr.no); bij mist of regen liever een andere dag.',city:'Check de openingstijden en prijzen vlak voor je gaat op de website; ze kunnen per seizoen wisselen.',view:'Het weer verandert snel: kies een heldere dag en neem een extra laag mee.',road:'Rij rustig, de wegen zijn smal en er zijn haarspeldbochten; plan fotostops in en tank vooraf.',lighthouse:'Kies een heldere dag voor het uitzicht en neem een winddichte jas mee.',lift:'Check de openingstijden en het weer; op de top is het vaak koeler.',boat:'Boek vooraf, de plekken zijn beperkt; bij slecht weer kan een tocht uitvallen.',kayak:'Boek vooraf; bij slecht weer kan de tocht uitvallen.',fish:'Check de openingstijden en prijzen vlak voor je gaat.'};
+const TIPS={a4:'Kinderen tot 18 jaar zijn gratis; di – zo 11 – 16 uur. Combineer met de art-nouveau wandeling.',a5:'Mei – sep dagelijks 10 – 17 uur; kinderen gratis. Reken op ca. 2 uur.',r1:'Hele dag: vertrek 15:30, terug rond 23:15. Papegaaiduikers zijn niet gegarandeerd, zeker in augustus.',r4:'De rondleiding is goedkoper voor kinderen, studenten en 67+ (75 NOK). Combineer met een wandeling op Runde.',r5:'Start bij Goksøyr; het pad kan drassig zijn.',r6:'Eenrichting (8,9 km): regel vooraf hoe je terugkomt, bijvoorbeeld door auto\'s aan beide kanten te zetten.',c4:'Het kaartje geldt ook voor het Natuurmuseum. Alleen open 21 jun – 16 aug, wo – vr en zo, 12 – 16 uur.',g4:'Dagelijks 9 – 19 uur van mei tot oktober; kinderen van 5 – 15 jaar 85 NOK.',g5:'De tol is per auto: verdeel hem over de inzittenden. Boven kan het koud zijn, neem een jas mee.',g6:'Je loopt 45 – 60 minuten enkele reis vanaf de boerderij Vesterås en kunt achter de waterval langs.',a3:'Torenprijs 100 NOK; onderweg zijn er tunnels met tol.'};
+const ALLK=N.flatMap(n=>n.kids.concat(n.more||[]).map(k=>({...k,node:n.id})));
+const phCache={};let det=null;
+const plain=h=>{try{return new DOMParser().parseFromString(h||'','text/html').body.textContent.replace(/\s+/g,' ').trim()}catch(e){return ''}};
+const okLic=l=>/^(CC BY|CC BY-SA|CC0|Public domain|PD)/i.test(l||'');
+async function loadPh(k,have){if(phCache[k.id])return phCache[k.id];
+const qs=(GQ[k.id]||[]).concat(NODEQ[k.node]),seen=new Set(have),out=[];
+for(const q of qs){if(out.length>=6)break;
+try{const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&gsrnamespace=6&gsrlimit=14&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=800&extmetadatafilter=Artist|LicenseShortName|ObjectName&format=json&origin=*');
+const j=await r.json();const pages=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index);
+for(const pg of pages){const i=pg.imageinfo&&pg.imageinfo[0];if(!i||!/jpeg/.test(i.mime)||i.width<900||i.height<500||!i.thumburl)continue;
+if(/map|karte|flag|logo|coat|diagram|poster|stamp|postcard|panorama pan/i.test(pg.title)||seen.has(pg.title))continue;
+const m=i.extmetadata||{},lic=m.LicenseShortName&&m.LicenseShortName.value;if(!okLic(lic))continue;
+seen.add(pg.title);out.push({src:i.thumburl,cap:plain(m.ObjectName&&m.ObjectName.value)||pg.title.replace('File:','').replace(/\.\w+$/,''),by:plain(m.Artist&&m.Artist.value).slice(0,60)||'onbekend',lic,page:'https://commons.wikimedia.org/wiki/'+encodeURIComponent(pg.title.replace(/ /g,'_')),spec:q===(GQ[k.id]||[])[0]});if(out.length>=6)break}}catch(e){}}
+phCache[k.id]=out;return out}
+function firstPhoto(k){const im=k.img||'';if(im.startsWith('wm:')){const f=im.slice(3),c=CREDWM[f];return{src:imgSrc(im,true),cap:f.replace(/\.\w+$/,''),by:c?c[0]:'',lic:c?c[1]:'',page:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f.replace(/ /g,'_')),spec:true,title:'File:'+f}}
+return{src:imgSrc(im,true),cap:k.n,by:'',lic:'',page:'',spec:true,title:''}}
+function openDet(id){const k=ALLK.find(x=>x.id===id);if(!k)return;const f=firstPhoto(k);det={k,list:[f],i:0,loading:true};drawDet();$('adet').hidden=false;$('adet').scrollTop=0;
+loadPh(k,[f.title]).then(l=>{if(det&&det.k.id===k.id){det.list=[f].concat(l);det.loading=false;drawDet(true)}})}
+function closeDet(){det=null;$('adet').hidden=true;$('adet').innerHTML=''}
+function drawDet(keepFocus){if(!det)return;const k=det.k,a=adj(k),ph=det.list[det.i]||det.list[0],tg=k.p!==undefined,car=CARS.find(c=>c.id===S.car)||CARS[0];
+const tip=(TIPS[k.id]?TIPS[k.id]+' ':'')+(TIPG[k.ic]||'');
+const cap=ph.page?`${escA(ph.cap)} · ${escA(ph.by||'onbekend')} · ${escA(ph.lic)} · <a href="${ph.page}" target="_blank" rel="noopener">Wikimedia Commons</a>${ph.spec?'':' · foto uit de omgeving'}`:`${escA(ph.cap)} (zie Foto-credits in het overzicht)`;
+$('adet').innerHTML=`<div class="dcard"><button class="dx" data-dclose aria-label="Sluiten">✕</button>
+<div class="dmain"><img src="${ph.src}" alt="${escA(k.n)}" referrerpolicy="no-referrer">${det.list.length>1?`<button class="dnav l" data-dnav="-1" aria-label="Vorige foto">‹</button><button class="dnav r" data-dnav="1" aria-label="Volgende foto">›</button>`:''}</div>
+<div class="dcap">${cap}${det.loading?' · meer foto\'s laden…':''}</div>
+<div class="dth">${det.list.map((p,i)=>`<button data-dth="${i}" aria-pressed="${i===det.i}" aria-label="Foto ${i+1}"><img src="${p.src.replace('width=800','width=800')}" alt="" referrerpolicy="no-referrer"></button>`).join('')}</div>
+<div class="dbody"><h2>${k.n}</h2><div class="dchips"><span>${tg?(k.p?(k.ca?'ca. ':'')+eur(k.p)+' p.p.':'gratis'):'prijs: zie boeking'}</span><span>${k.tag}</span></div>
+${k.tm?`<p style="color:#a8452f"><b>⏱ Tijd:</b> ${k.tm}</p>`:''}
+<p style="color:#1f5a8c">${a.mn?`<b>🚗 Rijden:</b> ${hm(a.mn)} enkele reis (${a.km} km vanaf ${a.from}) · ca. ${eur(a.km*2*car.lp/100*S.dsl*NOKEUR)} brandstof voor de heen- en terugrit${(k.fe||a.x)?' + veer':''}`:'<b>🚗 Geen autorit nodig</b>'}</p>
+<h3>Over deze activiteit</h3><p>${k.d}${k.id==='r1'?' '+W().puffin:''}</p>
+<h3>Praktisch</h3><p>${tip}</p>
+${k.link?`<p><a class="ln" href="${k.link}" target="_blank" rel="noopener" style="display:inline-block">Prijs, openingstijden en boeken ↗</a></p>`:''}
+<div class="row" style="margin-top:12px;gap:8px"><button class="vt" data-vote="${k.id}" aria-pressed="false">♥ Ik wil dit <i>0</i></button>${tg?`<button class="vt ad" data-act="${k.id}" aria-pressed="${S.acts.includes(k.id)}">Reken mee in budget</button>`:''}</div></div></div>`;
+paintVotes();if(!keepFocus){const x=$('adet').querySelector('.dx');x&&x.focus()}}
+$('adet').addEventListener('click',e=>{if(e.target===$('adet')){closeDet();return}const b=e.target.closest('button');if(!b)return;
+if(b.hasAttribute('data-dclose')){closeDet();return}
+if(b.dataset.dth!==undefined){det.i=+b.dataset.dth;drawDet(true);return}
+if(b.dataset.dnav){det.i=(det.i+ +b.dataset.dnav+det.list.length)%det.list.length;drawDet(true);return}
+if(b.dataset.vote){toggleVote(b.dataset.vote);drawDet(true);return}
+if(b.dataset.act){toggleAct(b.dataset.act);drawDet(true);return}});
 function stopDrive(){if(!driving)return;cancelAnimationFrame(driving.raf);driving.car.remove();driving.tr.remove();driving=null;const p=$('pin');if(p)p.style.visibility=''}
 /* the car starts at once, while the panel for the next stop is already opening */
 function startCar(fromId,toId){const a=byId(fromId),b=byId(toId);
@@ -737,6 +797,7 @@ pc.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;S[k]
 pc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.dataset.m7!==undefined){setMode(b.dataset.m7==='1');return}
 if(b.dataset.nocar!==undefined){setNoCar(b.dataset.nocar==='1');return}
+if(b.dataset.det){openDet(b.dataset.det);return}
 if(b.hasAttribute('data-adm')){loadAdm();return}
 if(b.dataset.deladm){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Zeker weten? Dit wist naam, stemmen en ideeën';b.style.fontWeight='800';return}
 const code=($('admcode')||{}).value||'';b.disabled=true;b.textContent='Bezig…';
@@ -748,7 +809,7 @@ else if(b.dataset.n){S.n=Math.max(2,Math.min(20,S.n+ +b.dataset.n));renderOvervi
 else if(b.hasAttribute('data-reset')){S={...D,vis:[],acts:[]};applyWeek(S.week);S.wset=false;close();openWelcome()}});
 $('wkb').onclick=openWelcome;$('x').onclick=close;$('bank').onclick=openSum;$('sum').onclick=openSum;
 $('next0').onclick=()=>{if(S.vis.length)goNext();else open('vigra')};
-addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(det){closeDet();return}close()}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(byId(h)){if(S.cur!==h||!panelOn)open(h)}else if(!h&&panelOn)close()});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,100)});
 
