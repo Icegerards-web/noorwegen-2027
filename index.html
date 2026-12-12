@@ -264,7 +264,7 @@ sauna:()=>R(0,0,100,100,'#161c33')+[[10,10],[30,6],[56,14],[86,8],[70,24]].map((
 troll:()=>R(0,0,100,100,'#cfe7ef')+cloud(78,14,.8)+P('M-4 100 L34 6 L66 38 L104 100Z','#587f6a')+P('M34 6 L42 24 L36 22 L33 30 L28 22Z','#fff')+L('M16 94 H74 L34 80 H66 L30 66 H58 L34 54 H50 L38 42','#3a3f45',5)+L('M16 94 H74 L34 80 H66 L30 66 H58 L34 54 H50 L38 42','#fff',1,'stroke-dasharray="3 3"')+`<g transform="translate(76 64)">${R(0,8,12,12,'#8a8f96','rx="3"')}${C(3,6,3.5,'#8a8f96')}${C(9,5,3.5,'#8a8f96')}${C(3,6,.8,'#fff')}${C(9,5,.8,'#fff')}</g>`,
 canyon:()=>R(0,0,100,100,'#9bc8c0')+P('M0 0 L38 0 L30 100 L0 100Z','#3a4a3f')+P('M100 0 L62 0 L72 100 L100 100Z','#34453a')+R(44,0,12,100,'#fff','opacity=".85"')+L('M46 0 V100 M52 0 V100','#cfe9f0',1.4)+R(26,38,48,4,'#7a5a3b')+R(26,42,48,1.5,'#4a3322')+C(50,92,9,'#fff')+C(40,94,6,'#e6f4f8')+C(60,95,6,'#e6f4f8')};
 const imgSrc=(k,big)=>k.startsWith('wm:')?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(k.slice(3))+'?width='+(big?720:240):'img/'+k.slice(3)+(big?'':'_s')+'.jpg';
-const scene=(k,big)=>k.startsWith('ph:')||k.startsWith('wm:')?`<img src="${imgSrc(k,big)}" alt="" draggable="false" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(SC[k]||SC.hike)()}</svg>`;
+const scene=(k,big)=>k.startsWith('ph:')||k.startsWith('wm:')?`<img src="${imgSrc(k,big)}" alt="" draggable="false" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(SC[k]||SC.hike)()}</svg>`;
 
 /* ---------- data ---------- */
 const IC={
