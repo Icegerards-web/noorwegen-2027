@@ -705,12 +705,17 @@ const CARSVG=`<svg viewBox="0 0 84 64" width="100" height="76" aria-hidden="true
 <g class="wh" style="transform-origin:64px 54px"><circle cx="64" cy="54" r="8.6" fill="#12202b"/><circle cx="64" cy="54" r="4.2" fill="#e6edf0"/><path d="M64 50v8M60 54h8" stroke="#8b99a0" stroke-width="1.3"/></g></svg>`;
 document.querySelector('.wbg').insertAdjacentHTML('beforeend','<div class="wcar">'+CARSVG+'</div>');
 let driving=null;
+/* the car follows exactly the dotted route lines that are drawn on the map (same curve per leg, also when driving a leg backwards or via several legs) */
+function routeD(fromId,toId){const E=LEGS.map(([ai,bi,bend])=>{const a=byId(ai),b=byId(bi),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return{a:ai,b:bi,A:a,B:b,cx:mx-dy/l*bend,cy:my+dx/l*bend}});
+const prev={[fromId]:null},q=[fromId];while(q.length){const u=q.shift();if(u===toId)break;E.forEach(e=>{const v=e.a===u?e.b:e.b===u?e.a:null;if(v&&!(v in prev)){prev[v]=[u,e];q.push(v)}})}
+if(!(toId in prev))return null;const steps=[];for(let c=toId;prev[c];c=prev[c][0])steps.unshift([prev[c][0],prev[c][1]]);
+let d='';steps.forEach(([u,e],i)=>{const fw=e.a===u,P=fw?e.A:e.B,Q=fw?e.B:e.A;if(!i)d+=`M${P.x} ${P.y}`;d+=` Q${e.cx} ${e.cy} ${Q.x} ${Q.y}`});return d}
 function stopDrive(){if(!driving)return;cancelAnimationFrame(driving.raf);driving.car.remove();driving.tr.remove();driving=null;const p=$('pin');if(p)p.style.visibility=''}
 /* the car starts at once, while the panel for the next stop is already opening */
 function startCar(fromId,toId){const a=byId(fromId),b=byId(toId);
 if(!a||!b||a===b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,svg=stage.querySelector('svg'),NS='http://www.w3.org/2000/svg';
-const tr=document.createElementNS(NS,'path');tr.setAttribute('d',`M${a.x} ${a.y} Q${mx-dy/l*30} ${my+dx/l*30} ${b.x} ${b.y}`);
+const tr=document.createElementNS(NS,'path');tr.setAttribute('d',routeD(fromId,toId)||`M${a.x} ${a.y} Q${mx-dy/l*30} ${my+dx/l*30} ${b.x} ${b.y}`);
 tr.setAttribute('fill','none');tr.setAttribute('stroke','#ffd45a');tr.setAttribute('stroke-width','5');tr.setAttribute('stroke-linecap','round');svg.appendChild(tr);
 const len=tr.getTotalLength();tr.style.strokeDasharray=len;tr.style.strokeDashoffset=len;
 const car=document.createElement('div');car.id='car';car.innerHTML=CARSVG;stage.appendChild(car);
