@@ -197,6 +197,10 @@ input[type=number]{width:110px;font-size:16px;padding:8px 10px;border:1px solid 
 .ac button.im:hover,.ac button.im:focus-visible{transform:scale(1.06);box-shadow:0 4px 12px rgba(18,32,43,.4);outline:3px solid #1f5a8c}
 .ac button.im img{transition:transform .2s}.ac button.im:hover img{transform:scale(1.12)}
 .dhint{display:flex;gap:8px;align-items:center;background:#e8f1f5;border-radius:12px;padding:8px 12px;margin:8px 0 0;font-size:14px;font-weight:700;color:#12202b}.ac .more{display:inline-block;margin-top:6px;padding:6px 12px;border:2px solid #1f5a8c;border-radius:999px;background:#fff;font:inherit;font-size:13px;font-weight:800;color:#1f5a8c;cursor:pointer;min-height:34px}.ac .more:hover{background:#1f5a8c;color:#fff}
+.idy{margin-top:12px;border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 12px 8px;background:rgba(6,20,40,.4)}.idy h4{margin:6px 0 2px;font-size:18px}.idy h4 span{font-weight:600;color:#9fd4ff;font-size:15px}
+.itr{display:grid;grid-template-columns:104px 1fr;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12);font-size:15px;line-height:1.35}.itr .tm{font-weight:800;color:#ffd45a;font-size:14px}.itr.dr{color:#9fd4ff}.itr.il,.itr.st,.itr.tr{color:#d6e4ee}.itr small{color:#b9cfdb}
+.itl{background:none;border:0;padding:0;font:inherit;font-weight:800;color:#fff;text-decoration:underline;cursor:pointer;text-align:left}
+@media(max-width:520px){.itr{grid-template-columns:84px 1fr}}
 #ideas{position:absolute;inset:0;z-index:100;overflow-y:auto;background:#050d1c;color:#fff;display:flex}#ideas[hidden]{display:none}#ideab[hidden]{display:none}
 #icont{position:relative;z-index:1;width:100%;display:flex}#icont .wi{padding-bottom:60px;max-width:760px}
 .ibox{display:block;width:100%;min-height:96px;border-radius:14px;border:3px solid rgba(255,255,255,.4);background:rgba(6,20,40,.7);color:#fff;font:inherit;font-size:17px;padding:12px 14px;resize:vertical}.ibox:focus{outline:none;border-color:#ffd45a}
@@ -330,9 +334,9 @@ const N=[
 {id:'g2',u:0.75,tm:'ca. 8,5 uur: 2 × 2u10 rijden vanuit Ålesund (incl. veer) + uitkijkpunten',base:'alesund',mn:127,km:112,tp:'geiranger',fe:200,ic:'road',n:'Ørnevegen',img:'ph:ornevegen',tag:'Gratis · haarspeldbochten',p:0,d:'De Adelaarsweg met elf haarspeldbochten omhoog naar het uitkijkpunt boven Geiranger.'},
 {id:'g3',u:0.25,tm:'ca. 1 uur extra, in dezelfde rit als Ørnevegen',base:'alesund',mn:127,km:112,tp:'geiranger',fe:200,ic:'view',n:'Flydalsjuvet',img:'ph:flydal',tag:'Gratis · uitkijkplatform',p:0,d:'Het beroemde fotopunt boven de fjord, de plek van alle kaartjes.'}]}];
 const WEEKS={
-A:{n:'Laatste week juli',d:'vr 23 – vr 30 jul',ar:'vr 23 jul',fl:367,flMin:337,c2:160,c27:151,tot2:639,st:{alesund:{n:3,t:'23 – 26 jul'},cabin:{n:4,t:'26 – 30 jul'}},puffin:'Beste kans op papegaaiduikers: het broedseizoen loopt dan nog.'},
-B:{n:'Eerste week augustus',d:'vr 30 jul – vr 6 aug',ar:'vr 30 jul',fl:362,flMin:313,c2:160,c27:151,tot2:639,st:{alesund:{n:3,t:'30 jul – 2 aug'},cabin:{n:4,t:'2 – 6 aug'}},puffin:'Papegaaiduikers zijn er meestal nog tot ongeveer begin augustus.'},
-C:{n:'Tweede week augustus',d:'vr 6 – vr 13 aug',ar:'vr 6 aug',fl:347,flMin:288,c2:160,c27:151,tot2:639,st:{alesund:{n:3,t:'6 – 9 aug'},cabin:{n:4,t:'9 – 13 aug'}},puffin:'Papegaaiduikers vertrekken gewoonlijk in de loop van augustus: de kans ze te zien is klein.'}};
+A:{start:[7,23],n:'Laatste week juli',d:'vr 23 – vr 30 jul',ar:'vr 23 jul',fl:367,flMin:337,c2:160,c27:151,tot2:639,st:{alesund:{n:3,t:'23 – 26 jul'},cabin:{n:4,t:'26 – 30 jul'}},puffin:'Beste kans op papegaaiduikers: het broedseizoen loopt dan nog.'},
+B:{start:[7,30],n:'Eerste week augustus',d:'vr 30 jul – vr 6 aug',ar:'vr 30 jul',fl:362,flMin:313,c2:160,c27:151,tot2:639,st:{alesund:{n:3,t:'30 jul – 2 aug'},cabin:{n:4,t:'2 – 6 aug'}},puffin:'Papegaaiduikers zijn er meestal nog tot ongeveer begin augustus.'},
+C:{start:[8,6],n:'Tweede week augustus',d:'vr 6 – vr 13 aug',ar:'vr 6 aug',fl:347,flMin:288,c2:160,c27:151,tot2:639,st:{alesund:{n:3,t:'6 – 9 aug'},cabin:{n:4,t:'9 – 13 aug'}},puffin:'Papegaaiduikers vertrekken gewoonlijk in de loop van augustus: de kans ze te zien is klein.'}};
 const ORDER=['vigra','alesund','runde','hjorund','cabin','geiranger'];
 const LEGS=ORDER.slice(1).map((id,i)=>[ORDER[i],id,30]).concat([['alesund','cabin',-26]]);
 const STAY1={
@@ -624,6 +628,67 @@ $('vwx').onclick=()=>{vdis=true;paintVotes()};
 /* ---------- final screen: favourites and where to book ---------- */
 const fin=$('final');fin.prepend($('welcome').querySelector('.wbg').cloneNode(true));
 const LNKS={flight:'https://www.klm.nl/nl-nl/vluchten-amsterdam-naar-alesund',car:'https://www.sixt.nl'};
+/* ---------- itinerary planner: puts the chosen activities into days, minimising driving and respecting opening hours ---------- */
+const DUR={a1:1.5,a2:3,a3:2,a4:1.5,a5:2,a6:1.5,a7:2,a8:1.5,r1:7.75,r2:1.5,r3:1,r4:1.5,r5:2.5,r6:4.5,r7:1.5,r8:2,h1:4.5,h2:3,h3:2.5,h4:2,h5:1,h6:1.5,h7:1,h8:1,c1:3,c2:2,c3:3,c4:1.5,c5:3,c6:1.5,c7:2,c8:.75,g1:10,g2:1.5,g3:1,g4:1.5,g5:2,g6:2.5,g7:1,g8:1.5};
+/* d = weekdays (0 = sunday), f/t = opens/closes, at = fixed start, unk = opening hours not found */
+const OPEN={a4:{d:[2,3,4,5,6,0],f:'11:00',t:'16:00',n:'di – zo 11 – 16 uur'},a5:{f:'10:00',t:'17:00',n:'dagelijks 10 – 17 uur (mei – sep)'},c4:{d:[3,4,5,0],f:'12:00',t:'16:00',n:'wo – vr en zo 12 – 16 uur'},g4:{f:'09:00',t:'19:00',n:'dagelijks 9 – 19 uur'},h2:{at:'10:00',n:'start 10:00 bij Øye'},r1:{at:'15:30',n:'vertrek 15:30, terug ca. 23:15'},a2:{unk:1},a3:{unk:1},c2:{unk:1},g1:{unk:1},r4:{unk:1},r7:{unk:1},c8:{unk:1}};
+const TPN={runde:'Runde',geiranger:'Geiranger',saebo:'Sæbø (Hjørundfjord)',oye:'Øye (Hjørundfjord)',sykk:'Sykkylven',aqua:'Atlanterhavsparken',alnes:'Alnes',borgund:'Borgund',strand:'Stranda',stave:'Stavekollen',stad:'Ålesund'};
+const DNL=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],MNL=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0');
+const tmin=x=>{const [h,m]=x.split(':');return +h*60+ +m};
+const effBase=a=>(S.m7||(noCar()&&a.tp==='geiranger'))?'cabin':(a.base||(a.node==='cabin'?'cabin':'alesund'));
+function planDays(){const st=W().start,t0=Date.UTC(2027,st[0]-1,st[1]),dt=i=>new Date(t0+i*864e5);
+const mk=(i,o)=>({i,dow:dt(i).getUTCDay(),lab:`${DNL[dt(i).getUTCDay()]} ${dt(i).getUTCDate()} ${MNL[dt(i).getUTCMonth()]}`,...o});
+const full=b=>({kind:'full',base:b,slots:[{base:b,s:540,e:1260}]});const D=[mk(0,{kind:'arrive'})];
+if(S.m7){for(let i=1;i<=6;i++)D.push(mk(i,full('cabin')))}
+else{D.push(mk(1,full('alesund')),mk(2,full('alesund')),mk(3,{kind:'move',slots:[{base:'alesund',s:570,e:750},{base:'cabin',s:915,e:1260}]}),mk(4,full('cabin')),mk(5,full('cabin')),mk(6,full('cabin')))}
+D.push(mk(7,{kind:'depart'}));return D}
+/* schedule a list of activities in one half or whole day; returns the timeline or null when it does not fit */
+function simSlot(day,slot,items){const gm=new Map(),op=a=>OPEN[a.id]||{};
+items.forEach(a=>{const d=adj(a),key=d.mn&&a.tp?a.tp:'~'+a.id;if(!gm.has(key))gm.set(key,{key,tp:a.tp,drive:0,items:[]});const g=gm.get(key);g.drive=Math.max(g.drive,d.mn||0);g.items.push(a)});
+const early=g=>Math.min(...g.items.map(a=>{const o=op(a);return(o.at?tmin(o.at):o.f?tmin(o.f):0)-g.drive}));
+const groups=[...gm.values()].sort((x,y)=>early(x)-early(y)||y.drive-x.drive);
+const e=items.some(a=>a.id==='r1')?1410:slot.e;
+for(const t0 of [slot.s,slot.s-30,slot.s-60]){const rows=[];let t=t0,lunch=false,dr=0,ok=true;
+for(let gi=0;gi<groups.length&&ok;gi++){const g=groups[gi];
+if(g.drive){rows.push({k:'drive',from:t,to:t+g.drive,txt:(noCar()&&slot.base==='alesund'?'Met bus of taxi naar ':'Rijden naar ')+(TPN[g.tp]||(g.items[0].base==='alesund'?'Ålesund':'de plek'))});t+=g.drive;dr+=g.drive}
+g.items.sort((x,y)=>tmin(op(x).at||op(x).f||'00:00')-tmin(op(y).at||op(y).f||'00:00'));
+for(const a of g.items){const o=op(a);if(o.d&&!o.d.includes(day.dow)){ok=false;break}
+let st=t;if(o.at){if(st>tmin(o.at)){ok=false;break}st=tmin(o.at)}else if(o.f&&st<tmin(o.f))st=tmin(o.f);
+if(!lunch&&st>=735&&rows.some(r=>r.k==='act')){const ls=Math.max(t,720);rows.push({k:'lunch',from:ls,to:ls+45});t=ls+45;lunch=true;st=Math.max(t,o.at?tmin(o.at):o.f?tmin(o.f):0,st)}
+const en=st+Math.round(DUR[a.id]*60);if(o.t&&en>tmin(o.t)){ok=false;break}
+rows.push({k:'act',a,from:st,to:en});t=en+15}
+if(!ok)break;
+if(g.drive){t-=15;rows.push({k:'drive',from:t,to:t+g.drive,txt:noCar()&&slot.base==='alesund'?'Terug met bus of taxi':'Terugrijden'});t+=g.drive;dr+=g.drive}}
+if(ok&&t<=e+(items.length?0:0))return{rows,end:t,dr}}
+return null}
+function buildPlan(){const days=planDays(),sel=AV().filter(a=>S.acts.includes(a.id)&&DUR[a.id]);
+const slots=days.flatMap(d=>(d.slots||[]).map(s=>{s.day=d;s.items=[];s.res={rows:[],end:s.s,dr:0};return s}));
+const un=[],gk=a=>{const d=adj(a);return d.mn&&a.tp?a.tp:'~'+a.id},gm=new Map();
+sel.forEach(a=>{const k=gk(a);if(!gm.has(k))gm.set(k,[]);gm.get(k).push(a)});
+const load=g=>2*Math.max(...g.map(a=>adj(a).mn||0))+g.reduce((x,a)=>x+DUR[a.id]*60,0);
+const order=[...gm.values()].sort((x,y)=>load(y)-load(x));
+const put=(list,single)=>{let best=null;slots.filter(sl=>sl.base===effBase(list[0])).forEach((sl,si)=>{const r=simSlot(sl.day,sl,sl.items.concat(list));if(!r)return;const sc=(r.dr-sl.res.dr)*6+r.end/6+si*.01;if(!best||sc<best.sc)best={sl,r,sc}});
+if(best){best.sl.items.push(...list);best.sl.res=best.r;return true}return false};
+order.forEach(g=>{if(put(g))return;g.slice().sort((x,y)=>DUR[y.id]-DUR[x.id]).forEach(a=>{if(!put([a]))un.push(a)})});
+const drive=slots.reduce((x,sl)=>x+sl.res.dr,0);
+return{days,slots,un,drive}}
+const dH=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return h?(r?`${h}u${String(r).padStart(2,'0')}`:`${h} uur`):`${r} min`};
+function renderItin(){const P=buildPlan(),car=noCar(),f=P.days;
+const row=(tm,cls,html)=>`<div class="itr ${cls}"><span class="tm">${tm}</span><span>${html}</span></div>`;
+const slotRows=sl=>sl.res.rows.map(r=>r.k==='drive'?row(hhmm(r.from)+' – '+hhmm(r.to),'dr',`${/bus/.test(r.txt)?'🚌':'🚗'} ${r.txt} <small>(${dH(r.to-r.from)})</small>`):r.k==='lunch'?row(hhmm(r.from)+' – '+hhmm(r.to),'il','🥪 Lunch'):row(hhmm(r.from)+' – '+hhmm(r.to),'ia',`<button class="itl" data-det="${r.a.id}">${r.a.n}</button> <small>${r.a.p?(r.a.ca?'ca. ':'')+eur(r.a.p)+' p.p.':'gratis'}${(OPEN[r.a.id]&&OPEN[r.a.id].n)?' · '+OPEN[r.a.id].n:''}${(OPEN[r.a.id]&&OPEN[r.a.id].unk)?' · ⚠ openingstijden niet gecontroleerd':''}</small>`)).join('');
+const stay=n=>n==='alesund'?'Ålesund ('+STAY1[S.stay1].n+')':'berghut Fjellsætra';
+const dayHtml=d=>{let b='',ttl='';
+if(d.kind==='arrive'){ttl=`aankomst`;b=row('ca. 23:00','tr',`✈ Landing op Vigra.`)+row('daarna','dr',S.m7?`🚗 Met de huurauto naar de berghut: ca. 1u22 (65 km). Je komt pas na middernacht aan, dus reken op een late check-in.`:car?`🚌 Met de Flybussen naar het centrum van Ålesund (ca. 20 – 25 min). De huurauto haal je pas bij de verhuizing naar de berghut.`:`🚗 Huurauto ophalen en naar het penthouse: ca. 19 min (18 km).`)+row('nacht','st','🛏 Overnachting: '+stay(S.m7?'cabin':'alesund'))}
+else if(d.kind==='depart'){ttl='vertrek';b=row('ochtend','tr',`Uitchecken en de berghut opruimen.`)+row('rijden','dr',`🚗 Van ${S.m7?'de berghut':'de berghut'} naar Vigra: ca. 1u22 (65 km), incl. de veerboot Magerholm–Sykkylven. Wees ruim 2 uur voor vertrek bij het vliegveld; de vertrektijd van de terugvlucht is nog niet bekend, dus ik plan hier geen activiteiten.`)+row('','tr','✈ Terugvlucht naar Amsterdam.')}
+else{const sl=d.slots;ttl=d.kind==='move'?'verhuizen':'vrije dag'; if(d.kind==='full'){ttl=stay(d.base).split(' (')[0];const r=slotRows(sl[0]);b=r||row('','tr','Geen activiteiten gepland: een vrije dag om te rusten, boodschappen te doen of iets spontaans te doen.')}
+else{ttl='verhuizen naar de berghut';const am=slotRows(sl[0]),pm=slotRows(sl[1]);b=row('ochtend','tr','Uitchecken in Ålesund.')+am+row(hhmm(Math.max(sl[0].res.end,660))+' – '+hhmm(Math.max(sl[0].res.end,660)+68),'dr',`🚗 Ålesund → berghut: ca. 1u08 (50 km), incl. de veerboot Magerholm–Sykkylven. Doe onderweg boodschappen voor de berghut.${car?' Hier haal je ook de huurauto op (check of er een kantoor in Ålesund is).':''}`)+row('vanaf ca. 15:00','tr','🔑 Inchecken in de berghut (aanname: vanaf 15:00).')+pm}}
+const nt=d.kind==='full'||d.kind==='move'?row('nacht','st','🛏 Overnachting: '+stay(d.kind==='full'?d.base:'cabin')):'';
+return `<div class="idy"><h4>${d.lab} <span>· ${ttl}</span></h4>${b}${nt}</div>`};
+const none=!AV().some(a=>S.acts.includes(a.id));
+return `<section class="fc" style="margin-top:14px"><h3>Dagplanning</h3><p class="mute" style="margin:0 0 6px;color:#b9cfdb">${none?'Je hebt nog geen activiteiten gekozen. Geef ze een hartje of vink ze aan voor het budget, dan zet ik ze hier automatisch in een logische volgorde.':`Automatisch gepland uit jullie gekozen activiteiten: ca. <b>${dH(P.drive)}</b> rijden voor de activiteiten in totaal. ${P.un.length?`<b>Past niet in de dagen:</b> ${P.un.map(a=>a.n).join(', ')}.`:'Alles past.'}`}</p>
+<details class="mute" style="margin:0 0 8px;color:#b9cfdb"><summary>Zo plan ik dit</summary><p style="margin:6px 0">Activiteiten op dezelfde plek (zelfde uitstap) komen op één dag, zodat je maar één keer heen en terug rijdt. Ålesund-activiteiten gaan naar de dagen in Ålesund, berg-activiteiten naar de dagen in de berghut; ${S.m7?'bij zeven nachten in de berg zijn alle dagen berg-dagen en kosten uitstapjes naar Ålesund extra rijtijd':'op de verhuisdag gebruik ik de ochtend in Ålesund en de middag bij de berghut'}. Elke dag begint rond 09:00 en eindigt uiterlijk 21:00; tussen activiteiten zit 15 minuten, en rond de middag een lunch van 45 minuten. Openingstijden en vaste starttijden (kajakken 10:00, puffin-boot 15:30) worden gerespecteerd; waar ik de openingstijden niet kon vinden staat een ⚠. Reistijden zijn die van de kaart (zonder wachttijd bij de veerboot).</p></details>
+${f.map(dayHtml).join('')}${P.un.length?`<div class="idy"><h4>Nog te plannen</h4>${P.un.map(a=>row('','tr',`${a.n}: niet meer ingepast${OPEN[a.id]&&OPEN[a.id].n?' (open: '+OPEN[a.id].n+')':''}. Haal een andere activiteit weg of kies een andere verdeling.`)).join('')}</div>`:''}</section>`}
 function renderFinal(){const w=W(),o=STAY1[S.stay1],all=costs(true),tot=sum(all)/S.n,n=S.n;
 const pool=AV().concat(N.flatMap(x=>x.kids.filter(k=>k.p===undefined).map(k=>({...k,node:x.id}))));
 let picks=pool.map(a=>({a,v:vc(a.id)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,6);
@@ -641,11 +706,12 @@ $('fcont').innerHTML=`<div class="wi"><div class="kick" style="color:#7dffc4">No
 <p class="lead">${w.n} (${w.d}) · ${n} vrienden · ca. <b>${eur(tot)}</b> p.p. als je alles bezoekt en aanvinkt.</p>
 <div class="fgrid"><section class="fc"><h3>Favorieten van de groep</h3>${favs}<p style="margin:10px 0 0">Verblijf in Ålesund: Penthouse ♥ ${vc('sp')}, Huis ♥ ${vc('sh')}. Week: ${Object.entries(WEEKS).map(([k,x])=>`${x.d.replace('vr ','').replace('vr ','')} ♥ ${wv(k)}`).join(' · ')}.</p></section>
 <section class="fc"><h3>Eerst boeken</h3>${book}</section>
-<section class="fc"><h3>Activiteiten: prijs checken en boeken</h3>${acts}</section></div>
+<section class="fc"><h3>Activiteiten: prijs checken en boeken</h3>${acts}</section></div>${renderItin()}
 <p class="mute" style="margin-top:16px;color:#b9cfdb;max-width:80ch">Prijzen gecheckt op 12 dec 2026 op de officiële pagina's. Activiteiten zijn de prijzen van 2026 (voor 2027 kunnen ze iets hoger zijn); NOK omgerekend tegen 1 euro = 10,75 NOK. Vlucht en Airbnb's zijn de prijzen voor jullie datums. Boek vluchten en Airbnb's als eerste.</p>
 <div class="row" style="margin-top:18px"><button class="go" data-fback>Terug naar de kaart</button><button class="ln ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" data-fsum>Naar de rekensom</button></div></div>`}
 function openFinal(){stopDrive();fin.hidden=false;renderFinal();fin.scrollTop=0}
-fin.addEventListener('click',e=>{if(e.target.closest('[data-fback]')){fin.hidden=true}else if(e.target.closest('[data-fsum]')){fin.hidden=true;openSum()}});
+fin.addEventListener('click',e=>{const dtb=e.target.closest('[data-det]');if(dtb){openDet(dtb.dataset.det);return}
+if(e.target.closest('[data-fback]')){fin.hidden=true}else if(e.target.closest('[data-fsum]')){fin.hidden=true;openSum()}});
 /* ---------- ideeënbus: friends post ideas, everybody can heart them (Supabase only) ---------- */
 const ideasEl=$('ideas');ideasEl.prepend($('welcome').querySelector('.wbg').cloneNode(true));
 let ideas=[],ideaVotes=[],iMsg='';
