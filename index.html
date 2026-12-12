@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noorwegen 2027</title>
+<meta name="claude:search" content="Speelse interactieve kaart van Sunnmøre in Noorwegen voor een groepsreis. Je springt van stop naar stop (vliegveld, Ålesund, Runde, Hjørundfjord, berghut, Geiranger); fladder met de muis over een stop en drie activiteiten verschijnen in cirkels eromheen. Linksboven groeit een stapel bankbiljetten mee met het budget per persoon. Tekenfilmstijl met zee, bergen en een vliegtuigje.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#16506a;--ink:#0c1d29;--red:#e0402f;--cream:#f4ecd6;--card:#fffaf0;--txt:#12303f;--mute:#5a7381;--line:#e2d8bd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#1b5f7b;color:var(--txt);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;position:fixed;inset:0;width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;margin:0}
+:focus-visible{outline:3px solid #ffd45a;outline-offset:3px}
+#view{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#view.grab{cursor:grabbing}
+#zoom{position:absolute;left:12px;top:138px;z-index:55;display:flex;flex-direction:column;gap:8px}#zoom button{width:44px;height:44px;border-radius:50%;background:rgba(12,29,41,.88);color:#fff;border:2px solid rgba(255,255,255,.25);font-size:22px;font-weight:700;line-height:1;padding:0}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes wob{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+#car .wh,.wcar .wh{animation:spin .3s linear infinite}#car .lug,.wcar .lug{transform-box:fill-box;transform-origin:50% 100%;animation:wob .22s ease-in-out infinite alternate}
+#car{position:absolute;z-index:44;pointer-events:none;width:100px;height:76px;left:0;top:0;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.stays{display:grid;gap:10px}.stay{border:3px solid var(--line);border-radius:16px;padding:8px;background:#fff;display:grid;gap:6px}.stay[aria-pressed=true]{border-color:#2e8b57;box-shadow:0 0 0 3px rgba(46,139,87,.25)}.sel{display:grid;grid-template-columns:84px 1fr;gap:10px;text-align:left;background:none;border:0;padding:0;color:inherit}.sel img{width:84px;height:84px;border-radius:12px;object-fit:cover}.sel b{display:block}.sel small{display:block;color:var(--mute);line-height:1.3}.sel .pr{display:block;margin-top:4px;white-space:normal}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1s cubic-bezier(.5,0,.2,1)}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.waves path:nth-child(5n){animation:drift 9s ease-in-out infinite alternate}
+
+@keyframes drift{to{transform:translateX(14px)}}
+.cloud{animation:cl 60s linear infinite}
+@keyframes cl{from{transform:translateX(-120px)}to{transform:translateX(1150px)}}
+.boat{animation:bt 28s ease-in-out infinite alternate}
+@keyframes bt{from{transform:translate(0,0)}to{transform:translate(120px,26px)}}
+
+/* nodes */
+.node{position:absolute;width:0;height:0;z-index:5}
+.node.fan,.node.open{z-index:30}
+.main{position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;border:4px solid #fff;padding:0;overflow:hidden;background:#fff;box-shadow:0 6px 0 rgba(12,29,41,.35),0 10px 24px rgba(0,0,0,.3);transition:transform .25s}
+.main svg,.main img,.kid img,.ac .im img{width:100%;height:100%;display:block;object-fit:cover}
+.main svg{display:block}
+.node.fan .main,.main:hover,.main:focus-visible{transform:scale(1.14)}
+.node.open .main{border-color:var(--red)}
+.nm{position:absolute;left:50%;top:46px;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px;pointer-events:none}
+.nm i{font-style:normal;color:#ffb3a8;margin-left:6px}
+.tick{position:absolute;right:-30px;top:-34px;width:22px;height:22px;border-radius:50%;background:#2e8b57;border:2px solid #fff;color:#fff;font-size:13px;display:none;place-items:center;pointer-events:none}
+.node.seen .tick{display:grid}
+.kids{position:absolute;left:0;top:0;pointer-events:none}
+.kid{position:absolute;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%;border:3px solid #fff;overflow:hidden;padding:0;background:#fff;transform:translate(0,0) scale(.2);opacity:0;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s;box-shadow:0 5px 0 rgba(12,29,41,.3),0 8px 18px rgba(0,0,0,.25)}
+.kid svg{width:100%;height:100%;display:block}
+.node.fan .kid,.node.open .kid{transform:translate(var(--x),var(--y)) scale(1);opacity:1;pointer-events:auto}
+.kid[aria-pressed=true]{border-color:#2e8b57;box-shadow:0 0 0 4px rgba(46,139,87,.45),0 5px 0 rgba(12,29,41,.3)}
+.kid[aria-pressed=true]::after{content:"✓";position:absolute;inset:auto 0 0 0;background:#2e8b57;color:#fff;font-size:12px;font-weight:700;line-height:18px}
+.kl{position:absolute;left:0;top:0;transform:translate(var(--x),calc(var(--y) + 38px)) translateX(-50%);width:max-content;max-width:150px;text-align:center;background:rgba(12,29,41,.92);color:#fff;font-size:12px;line-height:1.25;padding:3px 8px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+.node.fan .kl{opacity:1}
+.node.open .kl{opacity:0}
+.node.open .kid:hover+.kl,.node.open .kid:focus-visible+.kl{opacity:1}
+.kl b{color:#ffd45a}
+#pin{position:absolute;width:0;height:0;z-index:40;transition:left .9s cubic-bezier(.4,0,.3,1),top .9s cubic-bezier(.4,0,.3,1),opacity .2s;pointer-events:none}
+#pin div{position:absolute;left:-14px;top:-86px;width:28px;height:40px}
+#pin.hop div{animation:hop .9s}
+@keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-70px) rotate(-8deg)}}
+
+/* ui */
+#bank{position:absolute;left:12px;top:12px;z-index:60;display:flex;gap:10px;align-items:center;background:rgba(12,29,41,.88);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:18px;padding:8px 14px 8px 8px;text-align:left;backdrop-filter:blur(4px)}
+#bank svg{width:76px;height:91px;display:block}
+#bank .lb{font-size:12px;color:#9db4bf}
+#bank .big{font-family:"Archivo Black";font-size:30px;line-height:1}
+#bank .sm{font-size:12px;color:#c6d8df}
+.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.18);color:#ffd45a}}
+#bill{animation:drop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+#top{position:absolute;right:12px;top:12px;z-index:60;display:flex;gap:8px}
+#top button{background:rgba(12,29,41,.88);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:99px;padding:0 16px;min-height:44px;font-weight:700}
+#vwarn{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:120;width:min(560px,94vw);display:flex;gap:10px;align-items:flex-start;background:#ffe9a8;color:#12202b;border:2px solid #e0a100;border-radius:16px;padding:10px 12px;font-size:13.5px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.4)}#vwarn[hidden]{display:none}#vwarn button{flex:none;background:none;border:0;font-weight:800;font-size:16px;min-width:32px;min-height:32px;cursor:pointer;color:#12202b}body.vw #hint{bottom:112px}
+#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#ffd45a;color:var(--ink);font-weight:700;padding:10px 18px;border-radius:24px;box-shadow:0 6px 0 rgba(12,29,41,.35);transition:opacity .4s;text-align:center;max-width:92vw}
+#title{position:absolute;left:16px;bottom:14px;z-index:45;color:#fff;pointer-events:none;text-shadow:0 2px 0 rgba(12,29,41,.55)}
+#title h1{font-size:clamp(22px,3vw,32px)}
+#title span{font-size:13px;opacity:.85}
+
+/* panel */
+#panel{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);z-index:70;background:var(--card);box-shadow:-10px 0 40px rgba(0,0,0,.35);transform:translateX(105%);transition:transform .5s cubic-bezier(.3,.9,.3,1);overflow-y:auto;overscroll-behavior:contain}
+#panel.on{transform:none}
+#panel .hero{height:170px;position:relative}
+#panel .hero svg,#panel .hero img{width:100%;height:100%;display:block;object-fit:cover}
+#panel .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.55))}
+#panel .hero h2{z-index:1}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px 0 12px;padding-bottom:4px}
+.gal img{flex:0 0 86%;height:190px;object-fit:cover;border-radius:12px;scroll-snap-align:start;background:#e2d8bd}
+#panel .hero h2{position:absolute;left:18px;bottom:14px;right:60px;color:#fff;font-size:30px;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:20px;z-index:2}
+.pb{padding:16px 18px 30px}
+.kick{color:var(--red);font-weight:700;font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.facts span{background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:14px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.box h3{font-size:17px;margin-bottom:6px}
+.big2{font-family:"Archivo Black";font-size:30px;line-height:1.1}
+.mute{color:var(--mute);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--red);height:40px}
+input[type=number]{width:110px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt);min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.tog input,.opt input{width:22px;height:22px;accent-color:var(--red)}
+.opt{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px;border:2px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;background:var(--card)}
+.opt:has(input:checked){border-color:var(--red)}
+.opt b{display:block;font-size:15px}
+.pr{font-family:"Archivo Black";white-space:nowrap}
+.acts{display:grid;gap:8px;margin-top:8px}
+.ac{display:grid;grid-template-columns:56px 1fr auto;gap:8px 12px;align-items:center;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px;width:100%}
+.vr{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.vt{min-height:40px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--txt)}
+.vt[aria-pressed=true]{background:#e0402f;border-color:#e0402f;color:#fff}
+.vt:disabled{opacity:.45;cursor:not-allowed}
+.vt.ad[aria-pressed=true]{background:#2e8b57;border-color:#2e8b57}
+.vt i{font-style:normal;margin-left:4px;opacity:.85}
+.vbd{position:absolute;left:0;top:0;transform:translate(calc(var(--x) + var(--hx) - 23px),calc(var(--y) + var(--hy) - 14px)) scale(.2);opacity:0;pointer-events:none;min-width:34px;height:28px;padding:0 8px;border-radius:99px;border:2px solid #fff;background:#12202b;color:#fff;font-weight:700;font-size:12px;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.vbd{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;min-width:46px}
+.vbd i{font-style:normal}
+.vbd[aria-pressed=true]{background:#e0402f}
+.node.fan .vbd,.node.open .vbd{opacity:1;pointer-events:auto;transform:translate(calc(var(--x) + var(--hx) - 23px),calc(var(--y) + var(--hy) - 14px)) scale(1)}
+.ac .im{width:56px;height:56px;border-radius:50%;overflow:hidden}
+.ac .im svg{width:100%;height:100%;display:block}
+.ac b{display:block;line-height:1.2}
+.ac small{color:var(--mute)}
+.go,.ln{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;font-weight:700;text-decoration:none;border:0}
+.go{background:var(--red);color:#fff}
+.ln{background:var(--ink);color:#fff}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--txt)}
+.stepper{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:99px;overflow:hidden;background:#fff}
+.stepper button{width:44px;height:44px;border:0;background:#fff;font-size:20px;color:var(--txt)}
+.stepper span{padding:0 14px;font-weight:700}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bars div{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.bars i{display:block;height:14px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
+.bars i s{position:absolute;inset:0 auto 0 0;border-radius:99px;transition:width .5s}
+.bars i u{position:absolute;inset:0 auto 0 0;opacity:.35;border-radius:99px}
+
+#welcome{position:absolute;inset:0;z-index:100;overflow-y:auto;background:#050d1c;color:#fff;display:flex}
+#wcont{position:relative;z-index:1;display:flex;width:100%;min-height:100%}
+.wbg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:radial-gradient(130% 90% at 50% 0%,#0f3150 0%,#08172b 52%,#040a14 100%)}
+.wbg svg{position:absolute;left:0;bottom:0;width:100%;height:36%}
+#wcont{padding-bottom:23vh}
+.wcar{position:absolute;bottom:3vh;left:0;width:92px;animation:wdrive 18s linear infinite}.wcar svg{position:static!important;width:92px!important;height:70px!important}@keyframes wdrive{from{transform:translateX(-130px)}to{transform:translateX(calc(100vw + 40px))}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.chips span{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.28);border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px;backdrop-filter:blur(4px)}
+.wbs{display:flex;flex-wrap:wrap;gap:6px}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1.6px 1.6px at 8% 14%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 32%,#dfeaff,transparent),radial-gradient(1.6px 1.6px at 37% 9%,#fff,transparent),radial-gradient(1.2px 1.2px at 51% 26%,#fff,transparent),radial-gradient(1.6px 1.6px at 66% 12%,#dfeaff,transparent),radial-gradient(1.2px 1.2px at 78% 30%,#fff,transparent),radial-gradient(1.6px 1.6px at 91% 10%,#fff,transparent),radial-gradient(1.2px 1.2px at 15% 48%,#fff,transparent),radial-gradient(1.2px 1.2px at 44% 44%,#dfeaff,transparent),radial-gradient(1.2px 1.2px at 85% 46%,#fff,transparent);animation:tw 5s ease-in-out infinite alternate}
+.stars.s2{background-image:radial-gradient(1.2px 1.2px at 4% 30%,#fff,transparent),radial-gradient(1.6px 1.6px at 29% 20%,#fff,transparent),radial-gradient(1.2px 1.2px at 58% 6%,#dfeaff,transparent),radial-gradient(1.2px 1.2px at 72% 20%,#fff,transparent),radial-gradient(1.6px 1.6px at 95% 34%,#fff,transparent),radial-gradient(1.2px 1.2px at 12% 4%,#fff,transparent),radial-gradient(1.2px 1.2px at 48% 36%,#fff,transparent);animation-delay:-2.5s;animation-duration:7s}
+@keyframes tw{from{opacity:.35}to{opacity:1}}
+.au{position:absolute;left:-25%;right:-25%;filter:blur(34px);mix-blend-mode:screen}
+.au.a1{top:2%;height:58%;background:linear-gradient(98deg,transparent 4%,#27f59a 28%,#18d6c8 52%,#4a8bff 72%,transparent 92%);opacity:.7;transform:skewY(-6deg);animation:au1 15s ease-in-out infinite alternate}
+.au.a2{top:12%;height:46%;background:linear-gradient(80deg,transparent 12%,#8a5cff 38%,#2bd6ff 62%,transparent 88%);opacity:.45;transform:skewY(5deg);animation:au2 21s ease-in-out infinite alternate}
+.rays{position:absolute;left:-5%;right:-5%;top:5%;height:58%;background:repeating-linear-gradient(90deg,transparent 0 26px,rgba(110,255,200,.28) 34px,transparent 54px);-webkit-mask-image:linear-gradient(transparent,#000 40%,transparent);mask-image:linear-gradient(transparent,#000 40%,transparent);filter:blur(3px);opacity:.55;animation:sway 11s ease-in-out infinite alternate}
+@keyframes au1{from{transform:translateX(-6%) skewY(-6deg) scaleY(.9);opacity:.5}to{transform:translateX(7%) skewY(-2deg) scaleY(1.15);opacity:.85}}
+@keyframes au2{from{transform:translateX(8%) skewY(5deg);opacity:.25}to{transform:translateX(-7%) skewY(1deg) scaleY(1.2);opacity:.55}}
+@keyframes sway{from{transform:translateX(-24px) scaleX(.96);opacity:.3}to{transform:translateX(30px) scaleX(1.04);opacity:.7}}
+.ss{position:absolute;left:70%;top:10%;width:110px;height:2px;background:linear-gradient(90deg,transparent,#fff);border-radius:2px;transform:rotate(25deg);opacity:0;animation:shoot 11s ease-in infinite 3s}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(25deg)}3%{opacity:1}12%{opacity:0;transform:translate(-260px,120px) rotate(25deg)}100%{opacity:0}}
+.wi h1{text-shadow:0 4px 30px rgba(20,255,170,.35)}.wi h1 em{font-style:normal;background:linear-gradient(90deg,#7dffc4,#5bd6ff 55%,#b59bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wi p.lead{font-size:18px;color:#e3f1ff}
+#welcome[hidden]{display:none}
+.wi{margin:auto;padding:28px 16px;width:min(1000px,100%)}
+.wi h1{font-size:clamp(34px,6vw,64px);margin:4px 0 8px}
+.wi p{max-width:60ch;color:#cfe4ec}
+.wks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:20px}
+.wk{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border-radius:18px;border:3px solid rgba(255,255,255,.25);background:rgba(6,20,40,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff}
+.wk:hover{background:rgba(20,50,80,.75)}
+.wk[aria-pressed=true]{border-color:#ffd45a;background:rgba(255,212,90,.16)}
+.wk .wd{font-family:"Archivo Black";font-size:26px;line-height:1.1}
+.wk b{font-size:18px}.wk small{color:#cfe4ec;font-size:13px;line-height:1.4}
+.wk .wf{align-self:flex-start;background:#ffd45a;color:#12202b;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.wk .wvt{font-weight:700;color:#ffb3a8}
+.wk .wl{font-size:14px}
+#wkb{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--ic,#12202b);border:3px solid #fff;display:grid;place-items:center;box-shadow:0 3px 0 rgba(12,29,41,.3);transform:translate(calc(var(--x) + var(--ix) - 19px),calc(var(--y) + var(--iy) - 19px)) scale(.2);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.ib svg{width:23px;height:23px;color:#12202b}
+.node.fan .ib,.node.open .ib{opacity:1;transform:translate(calc(var(--x) + var(--ix) - 19px),calc(var(--y) + var(--iy) - 19px)) scale(1)}
+.lk{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#ffd45a;color:#12202b;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 2px 0 rgba(12,29,41,.3);opacity:0;pointer-events:none;transform:translate(calc(var(--x) + var(--lx) - 14px),calc(var(--y) + var(--ly) - 14px)) scale(.2);transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.node.fan .lk,.node.open .lk{opacity:1;pointer-events:auto;transform:translate(calc(var(--x) + var(--lx) - 14px),calc(var(--y) + var(--ly) - 14px)) scale(1)}
+.lk:hover{background:#fff}.chk{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#1f5a8c}
+#final{position:absolute;inset:0;z-index:100;overflow-y:auto;background:#050d1c;color:#fff;display:flex}#final[hidden]{display:none}
+#fcont{position:relative;z-index:1;width:100%;display:flex}#fcont .wi{padding-bottom:60px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:18px}
+.fc{background:rgba(6,20,40,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.22);border-radius:18px;padding:16px}
+.fc h3{font-size:20px;margin-bottom:10px}.fc p,.fc small{color:#cfe4ec}
+.fr{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none}
+.fr:first-of-type{border-top:0}.fr .im{width:44px;height:44px;border-radius:12px;overflow:hidden;background:#27506a;display:grid;place-items:center;font-size:22px}
+.fr .im img{width:100%;height:100%;object-fit:cover}.fr b{display:block;line-height:1.2}.fr small{display:block}
+.fr .go2{font-weight:700;color:#12202b;background:#ffd45a;border-radius:99px;padding:4px 12px;white-space:nowrap;font-size:13px}.fr .hv{color:#ffb3a8;font-weight:700;white-space:nowrap}
+a.fr:hover{background:rgba(255,255,255,.07)}
+#stage:has(.node.fan:not(.open)) .node.open:not(.fan) :is(.kid,.ib,.vbd,.lk){opacity:0;pointer-events:none}
+.rl{transition:opacity .2s}.rl.off{opacity:0}.rl.dir{border-color:#ffb347}
+.rl{position:absolute;z-index:3;transform:translate(-50%,-50%);background:rgba(12,29,41,.92);color:#fff;font-weight:700;font-size:11.5px;line-height:1;padding:4px 8px;border-radius:99px;border:2px solid #fff;white-space:nowrap;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+#stage:has(.node.fan,.node.open) #pin{opacity:0}
+.kl{display:none}
+@media(max-width:760px){
+#panel{width:100%;top:auto;height:58vh;transform:translateY(105%);border-radius:22px 22px 0 0}
+#panel .hero{height:120px}
+#panel .hero h2{font-size:24px}
+#bank{padding-right:10px}#bank .big{font-size:24px}#bank svg{width:72px;height:66px}
+#bank .sm{display:none}#sum{display:none}#wkb{max-width:38vw}#title{display:none}#top{flex-direction:column;align-items:flex-end}#top button{padding:0 12px;min-height:40px}#bank svg{width:60px;height:73px}
+.bars div{grid-template-columns:90px 1fr auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="view"><div id="stage"></div></div>
+<div id="title"><h1>Noorwegen 2027</h1><span>30 jul – 6 aug · 10 vrienden · Sunnmøre</span></div>
+<button id="bank" aria-label="Budget, open de rekensom"></button>
+<div id="top"><button id="next0">Start de reis ✈</button><button id="wkb" aria-label="Kies een andere week"></button><button id="sum">Rekensom</button></div>
+<div id="zoom"><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button><button id="zhome" aria-label="Kaart terugzetten" style="font-size:18px">⌂</button></div>
+<div id="vwarn" role="status" hidden><span>⚠ <b>Je stemmen worden niet gedeeld.</b> <span id="vwtxt">Ze blijven alleen op dit apparaat, dus de rest van de groep ziet ze niet. Log in bij Claude, of vraag de maker je uit te nodigen voor de pagina.</span></span><button id="vwx" aria-label="Sluiten">✕</button></div>
+<div id="hint">Klik op het vliegveld om te beginnen. Beweeg over een stop voor de top 3, sleep om rond te kijken, scroll om te zoomen.</div>
+<div id="welcome" hidden role="dialog" aria-modal="true" aria-label="Kies de week"><div class="wbg" aria-hidden="true"><div class="stars"></div><div class="stars s2"></div><div class="au a1"></div><div class="au a2"></div><div class="rays"></div><span class="ss"></span><svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300V190L90 120L150 165L240 80L330 170L420 110L520 175L610 60L700 150L790 100L880 160L1000 90V300Z" fill="#17455c"/><path d="M240 80L262 113L248 106L240 118L228 106L218 113Z M610 60L634 100L620 92L610 106L598 92L586 100Z M420 110L436 136L426 131L420 140L412 131L404 136Z M790 100L808 128L798 123L790 132L782 123L772 128Z" fill="#e8f6ff" opacity=".9"/><path d="M0 300V230L120 170L200 215L330 150L430 220L560 160L690 225L800 175L920 230L1000 200V300Z" fill="#0f3042"/><path d="M0 300V262L140 232L260 270L400 240L520 280L680 245L820 275L1000 250V300Z" fill="#08161f"/><g fill="#050e15"><path d="M60 300l12-34 12 34zM84 300l10-26 10 26zM300 300l11-30 11 30zM322 300l9-24 9 24zM720 300l12-32 12 32zM900 300l10-28 10 28zM925 300l12-36 12 36z"/></g></svg></div><div id="wcont"></div></div>
+<div id="final" hidden role="dialog" aria-modal="true" aria-label="Het plan en boeken"><div id="fcont"></div></div>
+<aside id="panel" aria-label="Stopinformatie"><button id="x" aria-label="Sluiten">✕</button><div id="pc"></div></aside>
+<script src="config.js"></script>
+<script>{
+const cred=`<li>Ålesund vanaf Aksla: <a href="https://commons.wikimedia.org/wiki/File:%C3%85lesund_from_Aksla.jpg" target="_blank" rel="noopener">xdmag from Israel</a>, CC BY-SA 2.0</li><li>Papegaaiduikers: <a href="https://commons.wikimedia.org/wiki/File:Puffin002.jpg" target="_blank" rel="noopener">T.Müller</a>, CC BY 2.5</li><li>Hjørundfjord (historisch): <a href="https://commons.wikimedia.org/wiki/File:867._S%C3%B8ndm%C3%B8r,_Fra_S%C3%A6b%C3%B8_i_Hj%C3%B8rundfjord_-_no-nb_digifoto_20151113_00230_bldsa_AL0867.jpg" target="_blank" rel="noopener">Axel Lindahl</a>, Public domain</li><li>Geirangerfjord: <a href="https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg" target="_blank" rel="noopener">Ximonic (Simo Räsänen)</a>, CC BY-SA 3.0</li><li>Cruiseschip Geiranger: <a href="https://commons.wikimedia.org/wiki/File:0618_MSC_Virtuosa_in_Geirangerfjord_close-up_V-P.jpg" target="_blank" rel="noopener">Virtual-Pano</a>, CC BY-SA 4.0</li><li>Fjellstua: <a href="https://commons.wikimedia.org/wiki/File:Fjellstua_Blick_von_Alesund.jpg" target="_blank" rel="noopener">Olaf Meister</a>, CC BY-SA 4.0</li><li>Atlanterhavsparken: <a href="https://commons.wikimedia.org/wiki/File:Salmo_trutta_Trout_Aquarium_Atlanterhavsparken_Norway.jpg" target="_blank" rel="noopener">Hans-Petter Fjeld</a>, CC BY-SA 2.5</li><li>Kajaks: <a href="https://commons.wikimedia.org/wiki/File:Kayaks_in_Valldal,_Fjord,_M%C3%B8re_og_Romsdal,_Norway,_2025_May.jpg" target="_blank" rel="noopener">Ximonic (Simo Räsänen)</a>, CC BY-SA 4.0</li><li>Slogen: <a href="https://commons.wikimedia.org/wiki/File:Slogen_from_Lekneset_over_Norangsfjorden,_%C3%98rsta,_M%C3%B8re_og_Romsdal,_Norway,_2025_June.jpg" target="_blank" rel="noopener">Ximonic (Simo Räsänen)</a>, CC BY-SA 4.0</li><li>Hjørundfjord en Saksa: <a href="https://commons.wikimedia.org/wiki/File:Landscape_from_Lekneset_towards_Slogen,_%C3%98rsta,_M%C3%B8re_og_Romsdal,_Norway,_2025_June.jpg" target="_blank" rel="noopener">Ximonic (Simo Räsänen)</a>, CC BY-SA 4.0</li><li>Sykkylven: <a href="https://commons.wikimedia.org/wiki/File:Sykkylven_from_the_east_side_of_Sykkylvsfjorden.jpg" target="_blank" rel="noopener">TimOve</a>, CC BY 2.0</li><li>Uitzicht over Sykkylven: <a href="https://commons.wikimedia.org/wiki/File:View_over_Sykkylven.jpg" target="_blank" rel="noopener">Per Mork</a>, CC BY 2.0</li><li>Ørnevegen: <a href="https://commons.wikimedia.org/wiki/File:0_%C3%98rnevegen_M%C3%B8llsbygda_Geirangerfjord.jpg" target="_blank" rel="noopener">Herbert wie</a>, CC BY-SA 4.0</li><li>Flydalsjuvet: <a href="https://commons.wikimedia.org/wiki/File:View_of_Geiranger,_as_seen_from_Flydalsjuvet_Viewpoint_20150604_1.jpg" target="_blank" rel="noopener">DXR</a>, CC BY-SA 4.0</li><li>Vuurtoren van Runde: <a href="https://commons.wikimedia.org/wiki/File:2012-06-09_Runde_fyr01.jpg" target="_blank" rel="noopener">Chell Hill</a>, CC BY-SA 3.0</li><li>Runde, klif: <a href="https://commons.wikimedia.org/wiki/File:Isle_of_Runde.jpg" target="_blank" rel="noopener">Julian-G. Albert</a>, CC BY 2.0</li><li>Alnes vuurtoren: <a href="https://commons.wikimedia.org/wiki/File:Alnes_Fyr_(Alnes_Lighthouse)_-_Giske,_Norway_2022-07-02_(01).jpg" target="_blank" rel="noopener">Ryan Hodnett</a>, CC BY-SA 4.0</li><li>Ålesund vanuit het vliegtuig: <a href="https://commons.wikimedia.org/wiki/File:%C3%85lesund-fra-fly-2018.jpg" target="_blank" rel="noopener">Armaur999</a>, CC BY-SA 4.0</li><li>Strandafjellet: <a href="https://commons.wikimedia.org/wiki/File:Strandafjellet_Skiingcenter_at_Sunnm%C3%B8re_in_Norway.jpg" target="_blank" rel="noopener">Johannes Ødegård</a>, Public domain</li>`;
+const LAND=`M-57.5,840L-57.5,836L-51.1,836L-38.8,840L-57.5,840ZM-28.1,840L-18.9,836L20.9,836L20.9,830.9L10.7,830.9L-45.9,811.9L-54.9,805.6L13.2,805.6L6.8,809.4L4.2,809.4L4.2,814.5L36.4,817L45.4,809.4L18.4,796.7L-11.2,790.4L6.8,780.2L14.5,768.8L-6.1,770.1L-20.2,778.9L-25.3,780.2L-110.2,778.9L-117.9,775.1L-120.5,770.1L-126.9,751L-128.2,743.4L-126.9,735.7L-121.8,730.7L-117.9,728.1L-121.8,721.8L-120.5,714.1L-116.6,707.8L-111.5,707.8L-112.8,703.9L-112.8,701.4L-114.1,700.1L-116.6,697.6L-111.5,691.2L-106.3,687.4L-93.5,687.4L-88.3,688.7L-81.9,691.2L-80.6,693.8L-79.3,697.6L-79.3,700.1L-79.3,702.7L-76.8,702.7L-71.6,701.4L-70.3,702.7L-63.9,711.6L-62.6,712.9L-57.5,714.1L-54.9,712.9L-47.2,707.8L-58.8,693.8L-62.6,687.4L-53.6,682.3L-39.5,674.6L-84.5,681L-79.3,670.8L-70.3,661.9L-60.1,655.5L-20.2,637.6L-11.2,630L-12.5,628.7L-13.8,627.4L-15.1,624.9L-0.9,619.8L13.2,619.8L6.8,614.6L1.7,614.6L-3.5,612.1L-3.5,604.4L-0.9,599.3L22.2,571.1L33.8,567.3L67.2,569.9L78.8,576.3L85.2,577.5L100.7,575L107.1,576.3L119.9,583.9L134.1,585.2L139.2,590.3L148.2,604.4L158.5,614.6L146.9,619.8L134.1,621L121.2,624.9L113.5,640.2L123.8,638.9L155.9,624.9L222.8,613.4L229.2,617.2L230.5,622.3L229.2,631.2L227.9,638.9L224.1,664.4L213.8,688.7L213.8,697.6L220.2,687.4L225.4,682.3L229.2,674.6L234.4,660.6L236.9,636.4L240.8,627.4L247.2,624.9L253.7,627.4L271.7,645.3L285.8,667L293.5,673.4L314.1,675.9L311.5,665.7L305.1,661.9L298.7,659.3L293.5,653L289.7,645.3L283.2,637.6L276.8,632.5L270.4,630L270.4,624.9L354,624.9L361.7,627.4L378.4,641.5L387.4,645.3L419.5,647.8L429.8,645.3L436.2,640.2L440.1,632.5L446.5,614.6L453,604.4L460.7,598L469.7,594.2L478.7,592.9L489,595.5L507,605.7L516,608.2L519.8,610.8L523.7,615.9L527.5,619.8L531.4,617.2L536.5,605.7L539.1,601.9L543,598L543,592.9L536.5,592.9L525,598L519.8,595.5L514.7,592.9L498,587.8L496.7,585.2L494.1,578.8L491.5,577.5L490.2,578.8L486.4,582.7L485.1,583.9L447.8,591.6L442.7,600.6L437.5,612.1L432.4,624.9L419.5,631.2L342.4,608.2L284.5,614.6L279.4,612.1L262.7,598L256.2,596.7L235.7,598L216.4,589.1L209.9,587.8L204.8,589.1L194.5,596.7L189.4,598L186.8,600.6L181.7,607L180.4,608.2L177.8,607L153.4,583.9L153.4,577.5L226.7,572.4L235.7,567.3L235.7,562.2L123.8,557L77.5,546.8L53.1,555.8L51.8,553.2L49.2,549.4L45.4,546.8L17.1,554.5L0.4,564.7L-8.6,567.3L-27.9,564.7L-38.2,566L-45.9,575L-51.1,578.8L-58.8,573.7L-71.6,562.2L-66.5,551.9L-62.6,541.7L-57.5,523.7L-57.5,521.1L-51.1,517.3L-49.8,521.1L-48.5,527.6L-44.6,531.4L-42.1,530.1L-39.5,526.3L-36.9,522.4L-35.6,521.1L-31.8,523.7L-27.9,530.1L-25.3,531.4L-21.5,528.8L-21.5,526.3L-21.5,521.1L-17.6,516L-3.5,504.5L0.4,496.7L4.2,478.8L14.5,485.2L27.4,487.8L36.4,483.9L31.2,473.6L26.1,471L14.5,471L9.4,465.9L4.2,455.6L-0.9,447.9L-33.1,420.8L-67.8,415.7L-74.2,405.4L-70.3,405.4L-67.8,404.1L-62.6,400.2L-67.8,392.5L-78.1,383.4L-81.9,374.4L-79.3,373.1L-76.8,370.5L-74.2,369.2L-75.5,366.6L-78.1,361.5L-79.3,358.9L-78.1,358.9L-76.8,358.9L-76.8,353.7L-72.9,351.1L-62.6,353.7L-60.1,353.7L-56.2,353.7L-54.9,353.7L-54.9,352.4L-54.9,344.7L-54.9,343.4L-45.9,335.6L-42.1,336.9L-31.8,351.1L-21.5,360.2L-16.3,366.6L-13.8,369.2L-11.2,369.2L-8.6,370.5L-8.6,377L-8.6,382.1L-11.2,392.5L-11.2,396.3L6.8,418.2L32.5,432.4L54.4,451.7L58.2,494.2L59.5,492.9L64.7,489L69.8,478.8L81.4,446.6L82.7,442.7L83.9,438.9L89.1,437.6L92.9,438.9L100.7,445.3L104.5,447.9L94.2,431.1L42.8,415.7L36.4,410.5L32.5,405.4L32.5,397.6L40.2,375.7L42.8,365.3L46.7,357.6L55.7,353.7L63.4,355L80.1,366.6L114.8,373.1L121.2,379.5L123.8,387.3L126.4,397.6L128.9,406.6L140.5,413.1L161.1,432.4L153.4,419.5L141.8,406.6L131.5,389.9L131.5,369.2L137.9,362.8L148.2,361.5L167.5,364L173.9,361.5L191.9,345.9L199.7,343.4L207.4,345.9L216.4,353.7L221.5,364L222.8,374.4L222.8,384.7L221.5,407.9L216.4,428.6L197.1,460.7L194.5,483.9L217.7,453L227.9,432.4L234.4,392.5L239.5,393.7L265.2,423.4L269.1,433.7L267.8,447.9L282,440.2L294.8,436.3L324.4,437.6L381,453L381,447.9L282,415.7L276.8,411.8L267.8,393.7L264,389.9L260.1,386L243.4,358.9L224.1,347.2L221.5,340.8L224.1,326.5L227.9,324L234.4,327.8L248.5,338.2L256.2,340.8L273,343.4L267.8,338.2L260.1,335.6L247.2,333L243.4,329.1L240.8,320.1L236.9,312.3L231.8,312.3L242.1,285.1L260.1,265.6L279.4,252.7L297.4,248.8L338.5,222.8L360.4,215L370.7,229.3L372,234.5L383.5,259.1L390,285.1L397.7,295.5L414.4,309.7L422.1,322.7L446.5,369.2L450.4,383.4L449.1,393.7L440.1,415.7L462,396.3L458.1,377L427.2,305.8L399,261.7L392.5,242.3L388.7,220.2L392.5,203.3L405.4,195.5L420.8,192.9L428.5,194.2L437.5,200.7L440.1,205.9L451.7,226.7L450.4,215L450.4,203.3L449.1,194.2L444,190.3L444,185L451.7,179.8L481.2,165.5L496.7,155.1L503.1,153.8L508.2,156.4L517.2,166.8L563.5,179.8L564.8,191.6L562.2,208.5L562.2,226.7L566.1,238.4L599.5,282.5L603.4,290.3L606,299.3L607.2,305.8L609.8,339.5L608.5,351.1L606,360.2L586.7,395L585.4,406.6L591.8,420.8L603.4,431.1L615,429.8L643.2,419.5L652.2,411.8L657.4,410.5L661.2,411.8L674.1,420.8L660,400.2L617.5,423.4L599.5,413.1L598.2,400.2L602.1,391.2L616.2,371.8L620.1,358.9L620.1,344.7L616.2,300.6L617.5,295.5L620.1,290.3L625.2,289L647.1,285.1L681.8,307.1L690.8,303.2L697.2,292.9L707.5,285.1L717.8,283.8L726.8,292.9L733.2,303.2L741,312.3L748.7,320.1L755.1,322.7L755.1,316.2L741,290.3L725.5,281.2L721.7,277.3L711.4,272.1L665.1,279.9L615,266.9L591.8,250.1L576.4,216.3L588,216.3L593.1,215L598.2,211.1L554.5,151.2L549.4,147.3L543,145.9L527.5,147.3L519.8,143.3L526.2,138.1L532.7,132.9L496.7,132.9L422.1,169.4L392.5,173.3L378.4,169.4L372,162.9L364.2,151.2L359.1,147.3L351.4,148.6L343.7,152.5L337.2,153.8L329.5,147.3L339.8,140.7L370.7,136.8L397.7,123.8L404.1,118.5L411.8,114.6L440.1,114.6L454.2,121.2L491.5,121.2L491.5,115.9L482.5,113.3L469.7,100.2L453,108.1L419.5,105.5L419.5,100.2L444,93.7L451.7,95L440.1,87.2L343.7,95L345,88.5L346.2,87.2L345,87.2L343.7,84.6L346.2,72.8L345,67.6L341.1,63.6L338.5,58.4L341.1,50.5L345,44L354,36.1L364.2,32.2L441.4,25.6L450.4,29.6L458.1,38.7L464.5,51.8L465.8,68.9L468.4,68.9L472.2,46.6L472.2,37.4L468.4,30.9L472.2,23L476.1,20.4L478.7,23L481.2,30.9L495.4,12.5L510.8,-0.6L519.8,-4.5L527.5,-0.6L564.8,37.4L571.2,47.9L572.5,51.8L571.2,55.8L571.2,57.1L577.7,58.4L580.2,54.5L579,47.9L576.4,40.1L573.8,36.1L576.4,33.5L581.5,20.4L577.7,19.1L573.8,16.5L570,11.2L567.4,4.6L582.8,-4.5L640.7,-0.6L636.8,8.6L631.7,15.1L626.5,19.1L620.1,20.4L625.2,30.9L642,28.3L644.5,38.7L645.8,51.8L652.2,74.1L652.2,89.8L654.8,89.8L656.1,81.9L661.2,63.6L662.5,58.4L661.2,51.8L656.1,42.7L654.8,38.7L663.8,15.1L669,16.5L681.8,25.6L720.4,34.8L737.1,44L760.2,78L782.1,78L792.4,84.6L795,95L797.5,106.8L801.4,113.3L807.8,102.9L809.1,95L810.4,84.6L811.7,76.7L816.8,74.1L885,58.4L873.4,49.2L787.2,64.9L771.8,58.4L765.4,50.5L757.7,40.1L755.1,26.9L756.4,12.5L765.4,3.3L778.2,7.3L786,23L784.7,47.9L792.4,50.5L797.5,42.7L797.5,28.3L789.8,-0.6L789.8,-11.1L793.7,-19L811.7,-25.6L827.1,-40L905.5,-65L945.4,-63.7L962.1,-67.6L971.1,-65L978.8,-61.1L1009.7,-34.8L1017.4,-33.4L1011,-53.2L987.8,-70.3L980.1,-86.1L984,-87.4L986.5,-91.4L989.1,-95.3L990.4,-101.9L981.4,-100.6L964.7,-94L931.2,-88.7L915.8,-78.2L837.4,-61.1L795,-33.4L782.1,-29.5L744.8,-29.5L735.8,-37.4L747.4,-42.6L751.2,-49.2L747.4,-55.8L738.4,-65L751.2,-69L775.7,-91.4L850.2,-112.5L841.2,-112.5L824.5,-113.8L768,-95.3L755.1,-86.1L748.7,-83.5L733.2,-82.1L719.1,-74.2L597,-59.7L589.2,-65L593.1,-65L597,-67.6L599.5,-72.9L600.8,-80.8L599.5,-86.1L593.1,-90L591.8,-94L593.1,-104.5L598.2,-115.1L611.1,-129.6L627.8,-137.5L684.4,-129.6L675.4,-134.9L662.5,-150.7L654.8,-156L613.7,-149.4L608.5,-154.7L591.8,-185.1L588,-199.7L581.5,-205L564.8,-205L568.7,-212.9L575.1,-218.2L607.2,-235.5L634.2,-260.7L645.8,-267.3L669,-272.6L692.1,-285.9L703.7,-285.9L714,-277.9L729.4,-256.7L739.7,-252.7L757.7,-235.5L759,-231.5L765.4,-210.3L786,-203.6L806.5,-220.9L827.1,-243.4L846.4,-258L854.1,-259.3L883.7,-256.7L886.2,-252.7L885,-246.1L881.1,-239.4L874.7,-228.8L846.4,-210.3L855.4,-205L904.2,-234.1L909.4,-235.5L922.2,-236.8L928.7,-239.4L942.8,-256.7L954.4,-256.7L991.7,-235.5L995.5,-231.5L998.1,-224.8L998.1,-218.2L1000.7,-212.9L1004.5,-210.3L1004.5,-194.4L1008.4,-170.6L1013.5,-145.5L1020,-129.6L1031.5,-116.4L1063.7,-107.2L1077.8,-99.3L1112.5,-59.7L1124.1,-54.5L1135.7,-51.9L1147.2,-45.3L1156.2,-30.8L1158.8,-5.9L1166.5,-25.6L1166.5,-42.6L1158.8,-55.8L1126.7,-83.5L1098.4,-99.3L1083,-117.7L1052.1,-129.6L1030.2,-154.7L1025.1,-162.6L1023.8,-177.2L1025.1,-189.1L1027.7,-197L1032.8,-202.3L1039.2,-205L1035.4,-207.6L1030.2,-208.9L1026.4,-211.6L1023.8,-218.2L1021.2,-223.5L1018.7,-231.5L1017.4,-235.5L1011,-242.1L995.5,-248.7L964.7,-279.3L963.4,-281.9L959.5,-292.5L958.2,-295.2L954.4,-296.5L950.5,-296.5L946.7,-293.9L944.1,-289.9L948,-289.9L950.5,-288.6L951.8,-285.9L953.1,-279.3L945.4,-276.6L933.8,-275.3L923.5,-277.9L921,-281.9L926.1,-292.5L934.9,-300L1017.4,-300L1017.4,-300L1021.2,-295.2L1026.4,-289.9L1052.1,-280.6L1059.8,-271.3L1066.2,-260.7L1070.1,-258L1076.5,-258L1079.1,-256.7L1081.7,-252.7L1084.2,-248.7L1085.5,-242.1L1075.2,-230.1L1077.8,-219.5L1084.2,-205L1081.7,-185.1L1081.7,-181.1L1086.8,-182.5L1098.4,-187.8L1103.5,-187.8L1108.7,-185.1L1138.2,-158.7L1151.1,-152.1L1156.2,-158.7L1151.1,-173.2L1126.7,-182.5L1117.7,-193.1L1125.4,-191.7L1169.1,-175.9L1176.8,-171.9L1180.7,-166.6L1187.1,-154.7L1191,-149.4L1197.4,-145.5L1209,-140.2L1215.4,-134.9L1185.8,-178.5L1176.8,-183.8L1149.8,-189.1L1142.1,-194.4L1135.7,-201L1115.1,-232.8L1112.5,-242.1L1194.8,-248.7L1202.5,-258L1192.2,-266L1170.4,-258L1158.8,-258L1151.1,-266L1155,-273.9L1174.2,-289.9L1162.7,-292.5L1138.2,-270L1104.8,-252.7L1098.4,-252.7L1095.8,-255.4L1092,-263.3L1090.7,-266L1088.1,-268.6L1077.8,-273.9L1090.7,-280.6L1120.2,-281.9L1131.8,-289.9L1120.2,-299.2L1072.7,-289.9L1058.5,-291.2L1049.5,-293.9L1044.8,-300L1300,-300L1300,840ZM343.7,174.6L357.8,173.3L364.2,175.9L369.4,185L366.8,185L365.5,186.3L365.5,187.6L364.2,190.3L309,195.5L282,191.6L258.8,164.2L321.8,159L327,161.6ZM554.5,-75.5L563.5,-72.9L572.5,-65L579,-53.2L576.4,-37.4L517.2,-21.6L494.1,-5.9L490.2,-4.5L489,-8.5L487.7,-16.4L486.4,-20.3L483.8,-21.6L481.2,-22.9L481.2,-26.9L483.8,-28.2L487.7,-30.8L490.2,-33.4L492.8,-37.4L491.5,-53.2L494.1,-62.4L500.5,-67.6L508.2,-65L505.7,-59.7L516,-57.1ZM909,-300L908.1,-299.2L895.2,-293.9L888.8,-289.9L885,-289.9L882.4,-292.5L877.2,-299.2L876.5,-300L909,-300ZM-63.9,480L-60.1,483.9L-52.3,500.6L-53.6,508.3L-57.5,514.7L-61.3,527.6L-61.3,531.4L-62.6,537.8L-66.5,546.8L-72.9,554.5L-80.6,554.5L-92.2,549.4L-94.8,548.1L-99.9,545.5L-101.2,542.9L-101.2,535.3L-98.6,530.1L-93.5,528.8L-90.9,532.7L-89.6,535.3L-87.1,530.1L-88.3,519.9L-107.6,501.9L-111.5,495.5L-112.8,491.6L-112.8,485.2L-112.8,478.8L-112.8,473.6L-110.2,472.3L-103.8,476.2L-83.2,492.9L-78.1,494.2L-76.8,491.6L-75.5,487.8L-70.3,482.6ZM-300,-300L1300,-300L1300,840L-300,840ZM119.9,255.3L112.2,251.4L108.4,247.5L110.9,243.6L117.4,238.4L126.4,235.8L132.8,235.8L135.4,234.5L135.4,228L137.9,222.8L141.8,220.2L148.2,220.2L149.5,221.5L150.8,224.1L153.4,222.8L157.2,222.8L158.5,231.9L154.7,241L154.7,244.9L157.2,244.9L153.4,250.1L143.1,254L134.1,252.7L131.5,248.8L131.5,247.5L128.9,248.8L126.4,251.4L125.1,255.3ZM104.5,239.7L99.4,242.3L86.5,246.2L78.8,243.6L77.5,238.4L76.2,234.5L77.5,231.9L74.9,220.2L80.1,216.3L87.8,217.6L94.2,222.8L100.7,225.4L105.8,228L105.8,235.8ZM-165.5,745.9L-166.8,740.8L-168.1,734.5L-166.8,729.4L-164.2,726.8L-161.6,725.6L-157.8,724.3L-156.5,720.5L-153.9,715.4L-150.1,717.9L-151.3,725.6L-148.8,729.4L-146.2,735.7L-144.9,738.3L-141.1,744.6L-141.1,756.1L-142.3,762.4L-142.3,761.2L-143.6,757.4L-146.2,754.8L-148.8,753.5L-155.2,757.4L-157.8,754.8L-159.1,753.5L-161.6,752.3L-164.2,749.7ZM-155.2,583.9L-139.8,576.3L-124.3,577.5L-27.9,614.6L-34.3,624.9L-44.6,631.2L-65.2,635.1L-60.1,630L-57.5,622.3L-57.5,614.6L-62.6,608.2L-74.2,630L-88.3,644L-102.5,654.2L-137.2,665.7L-146.2,661.9L-152.6,650.4L-153.9,641.5L-150.1,640.2L-142.3,645.3L-139.8,642.7L-137.2,638.9L-133.3,630L-143.6,630L-168.1,624.9L-177.1,619.8L-170.6,610.8L-161.6,603.1L-155.2,595.5ZM846.5,-300L850.2,-289.9L856.7,-281.9L859.2,-279.3L850.2,-271.3L843.8,-268.6L829.7,-266L824.5,-260.7L820.7,-254L795,-231.5L788.5,-228.8L782.1,-231.5L782.1,-232.8L775.7,-244.7L773.1,-247.4L747.4,-258L741,-264.6L738.4,-271.3L741,-279.3L748.7,-284.6L762.8,-289.9L757.7,-296.5L757,-300L802.4,-300L802.4,-300L809.1,-289.9L811.7,-295.2L812.4,-300L846.5,-300ZM155.9,285.1L171.4,285.1L179.1,287.7L180.4,295.5L176.5,298.1L175.2,301.9L173.9,307.1L172.7,313.6L173.9,317.5L175.2,321.4L176.5,322.7L177.8,322.7L175.2,331.7L175.2,335.6L171.4,340.8L143.1,353.7L87.8,352.4L85.2,351.1L82.7,348.5L80.1,343.4L77.5,336.9L76.2,331.7L72.4,326.5L100.7,333L109.7,326.5L103.2,322.7L95.5,318.8L82.7,316.2L77.5,313.6L80.1,307.1L85.2,301.9L91.7,300.6L90.4,298.1L90.4,295.5L89.1,292.9L86.5,290.3L94.2,276L107.1,272.1L132.8,274.7L135.4,273.4L137.9,269.5L141.8,268.2L144.4,272.1L146.9,277.3L149.5,281.2L152.1,283.8ZM245.9,195.5L247.2,203.3L248.5,212.4L249.8,218.9L255,221.5L260.1,224.1L274.2,233.2L278.1,238.4L274.2,237.1L270.4,238.4L262.7,243.6L204.8,304.5L182.9,312.3L185.5,303.2L193.2,292.9L197.1,285.1L194.5,283.8L191.9,281.2L189.4,279.9L193.2,260.4L189.4,247.5L182.9,237.1L180.4,221.5L184.2,204.6L191.9,190.3L200.9,181.1L209.9,174.6L220.2,169.4L230.5,172L238.2,179.8ZM546.8,-149.4L557.1,-152.1L568.7,-160L580.2,-161.3L586.7,-149.4L586.7,-137.5L570,-132.2L564.8,-123L567.4,-121.7L571.2,-116.4L572.5,-109.8L571.2,-101.9L566.1,-97.9L559.7,-101.9L549.4,-112.5L530.1,-123L525,-130.9L526.2,-134.9L530.1,-136.2L537.8,-134.9L530.1,-142.8L527.5,-148.1L527.5,-156L532.7,-162.6L537.8,-160Z`;
+const $=id=>document.getElementById(id);
+const eur=v=>'€'+Math.round(v).toLocaleString('nl-NL');
+const NOKEUR=1/10.752; /* 1 euro = 10,752 NOK op 11 dec 2026 */
+/* ---------- tiny drawing helpers ---------- */
+const R=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,s,w,e='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const sun=(x,y,r)=>C(x,y,r,'#ffe6a6');
+const peak=(x,w,h,b,f)=>P(`M${x-w} ${b} L${x} ${b-h} L${x+w} ${b}Z`,f)+P(`M${x} ${b-h} L${x+w*.3} ${b-h*.68} L${x+w*.1} ${b-h*.72} L${x} ${b-h*.6} L${x-w*.15} ${b-h*.72} L${x-w*.3} ${b-h*.68}Z`,'#fff');
+const pine=(x,y,s,f='#1f5a45')=>P(`M${x} ${y} l${-4*s} ${10*s} h${8*s}z M${x} ${y+5*s} l${-5*s} ${10*s} h${10*s}z`,f)+R(x-.8*s,y+14*s,1.6*s,3*s,'#4a3322');
+const cloud=(x,y,s=1)=>`<g fill="#fff" opacity=".9">${C(x,y,6*s,'#fff')}${C(x+7*s,y+1,5*s,'#fff')}${C(x-7*s,y+2,4*s,'#fff')}${R(x-9*s,y+2,20*s,4*s,'#fff')}</g>`;
+const house=(x,y,w,h,f,r='#3a2a25')=>R(x,y,w,h,f)+P(`M${x-1} ${y} L${x+w/2} ${y-w*.6} L${x+w+1} ${y}Z`,r)+R(x+w*.2,y+h*.25,w*.18,h*.22,'#0c1d29','opacity=".45"')+R(x+w*.62,y+h*.25,w*.18,h*.22,'#0c1d29','opacity=".45"');
+const SC={
+plane:()=>R(0,0,100,100,'#8fd0e8')+sun(80,22,9)+cloud(25,70)+cloud(70,56,.8)+peak(28,34,34,100,'#3f6f86')+peak(72,36,40,100,'#4d8099')+`<g transform="translate(10 22) rotate(-9)">${P('M0 9 Q22 -3 52 9 Q26 20 0 9Z','#fff')}${P('M6 8 L0 -8 L9 -8 L18 8Z','#00a1de')}${P('M26 12 L42 30 L50 30 L40 10Z','#00a1de')}${P('M26 6 L42 -10 L50 -10 L40 8Z','#00a1de','opacity=".85"')}${C(44,8,2,'#00a1de')}</g>`,
+land:()=>R(0,0,100,100,'#f2a874')+sun(68,50,14)+P('M0 74 L18 50 L34 66 L54 40 L78 64 L100 46 V100 H0Z','#2f5568')+R(0,72,100,28,'#2a6f8a')+L('M0 80 H100 M10 88 H90','#fff',1.2,'opacity=".3"')+P('M0 14 L58 4 L64 12 L0 30Z','#fff')+P('M0 14 L58 4 L58 8 L0 20Z','#cfe3ec'),
+car:()=>R(0,0,100,100,'#bfe3ee')+peak(30,36,44,70,'#5c8a9c')+peak(78,30,34,70,'#6f9bac')+R(0,68,100,32,'#4f8f5f')+P('M18 100 Q52 82 40 74 Q34 70 62 70 L68 73 Q48 78 62 90 L84 100Z','#4a4a4f')+L('M30 96 Q52 84 48 78','#fff',1.2,'stroke-dasharray="3 3"')+`<g transform="translate(52 80)">${R(0,4,26,9,'#e0402f','rx="3"')}${P('M5 4 L9 -2 H19 L23 4Z','#b7311f')}${C(6,14,3.5,'#222')}${C(20,14,3.5,'#222')}</g>`,
+harbor:()=>R(0,0,100,100,'#a9dcee')+sun(82,18,8)+cloud(22,18,.8)+['#e0402f','#f4c34a','#4fb6c3','#f08a5d','#e8e3d2','#7fd08a','#c0507a','#5f8fd6'].map((c,i)=>house(4+i*12,48-((i*7)%9),10,26+((i*5)%9),c)).join('')+R(0,74,100,26,'#2a6f8a')+L('M6 82 h18 M40 90 h22 M72 84 h20','#fff',1.4,'opacity=".35"'),
+aksla:()=>R(0,0,100,100,'#f6c99a')+sun(26,40,13)+P('M0 68 L30 52 L60 58 L100 40 V100 H0Z','#4f8f5f')+P('M0 80 L40 64 L100 66 V100 H0Z','#2c6b4a')+L('M52 100 L64 60','#e8e3d2',6)+Array.from({length:7},(_,i)=>L(`M${51-i*0.6+ i*0.1} ${94-i*5} h${10-i*.7}`,'#8a7f68',1.2)).join('')+R(60,62,22,8,'#e0402f')+P('M58 62 L71 52 L84 62Z','#3a2a25'),
+aqua:()=>R(0,0,100,100,'#1b6f96')+R(0,0,100,18,'#4fb6c3','opacity=".35"')+[[30,40,'#f08a5d'],[64,58,'#ffd45a'],[48,76,'#e0402f']].map(([x,y,f])=>`<g transform="translate(${x} ${y})">${P('M0 0 Q12 -9 22 0 Q12 9 0 0Z',f)}${P('M22 0 L30 -7 L30 7Z',f)}${C(5,-1,1.4,'#0c1d29')}</g>`).join('')+C(20,22,2.5,'#fff')+C(80,30,3,'#fff')+C(84,18,1.8,'#fff')+L('M12 100 Q8 88 14 78 M88 100 Q94 88 86 76','#2e8b57',3),
+jugend:()=>R(0,0,100,100,'#cfe7ef')+cloud(24,18,.8)+R(14,46,72,54,'#e8c9a0')+R(40,16,20,84,'#d9b98c')+P('M36 18 L50 -6 L64 18Z','#2f5568')+P('M44 50 L50 28 L56 50Z','#f4ecd6')+C(50,32,4,'#e0402f')+[20,30,64,74].map(x=>R(x,56,6,12,'#2f5568')+R(x,76,6,12,'#2f5568')).join('')+R(44,70,12,30,'#7a5a3b')+R(0,92,100,8,'#7f8c8d'),
+puffin:()=>R(0,0,100,100,'#9fd3e6')+cloud(70,16,.8)+P('M0 100 L0 38 L34 40 L42 62 L100 70 V100Z','#6a7b7f')+P('M0 38 L34 40 L40 52 L0 50Z','#4f8f5f')+`<g transform="translate(54 44)">${R(-2,6,4,5,'#0c1d29','opacity="0"')}<ellipse cx="14" cy="22" rx="14" ry="19" fill="#12202b"/><ellipse cx="17" cy="26" rx="9" ry="14" fill="#fff"/>${C(18,10,8,'#fff')}${C(20,8,1.8,'#12202b')}${P('M25 9 L38 12 L26 17Z','#f26a1f')}${P('M25 9 L30 5 L36 11Z','#ffb347')}${P('M8 40 L14 44 L4 44Z M20 40 L26 44 L16 44Z','#f26a1f')}</g>`,
+rhike:()=>R(0,0,100,100,'#8fcbe4')+sun(80,20,8)+R(0,62,100,38,'#2a6f8a')+P('M0 100 L0 48 L28 36 L62 44 L100 30 V100Z','#58a15f')+P('M0 100 L0 74 L40 64 L100 74 V100Z','#3f7f4b')+L('M10 96 Q36 78 48 68 T86 48','#f4ecd6',3,'stroke-dasharray="1 5"')+pine(70,28,.7)+pine(80,30,.6),
+lighthouse:()=>R(0,0,100,100,'#b9def0')+cloud(70,18,.8)+R(0,72,100,28,'#2a6f8a')+P('M0 100 L10 74 L90 74 L100 100Z','#6a7b7f')+P('M40 74 L44 24 L56 24 L60 74Z','#fff')+P('M42.5 46 L43.5 34 L56.5 34 L57.5 46Z M41 62 L42 52 L58 52 L59 62Z','#e0402f')+R(41,16,18,8,'#12202b')+P('M40 16 L50 6 L60 16Z','#e0402f')+C(50,20,3,'#ffd45a')+P('M20 20 L50 20 L10 30Z','#ffd45a','opacity=".3"'),
+cruise:()=>R(0,0,100,100,'#a9d7e8')+P('M0 0 L0 100 L34 100 L26 70 L18 20Z','#24523f')+P('M100 0 L100 100 L68 100 L74 70 L84 14Z','#2e6a50')+L('M12 12 L16 66 M90 24 L82 60','#fff',2,'opacity=".8"')+R(0,66,100,34,'#2a6f8a')+`<g transform="translate(38 54)">${P('M0 12 L50 12 L44 22 L6 22Z','#12202b')}${R(6,4,36,8,'#fff')}${R(14,-2,20,6,'#fff')}${R(22,-6,4,5,'#e0402f')}</g>`+L('M20 90 h60','#fff',1.5,'opacity=".3"'),
+eagle:()=>R(0,0,100,100,'#f6c99a')+sun(82,18,9)+P('M-4 100 L40 8 L104 100Z','#6a8a64')+P('M40 8 L50 28 L44 26 L40 34 L36 24 L32 30Z','#fff')+L('M14 92 H70 L36 78 H62 L32 64 H56 L38 52 H52','#3a3f45',5)+L('M14 92 H70 L36 78 H62 L32 64 H56 L38 52 H52','#fff',1,'stroke-dasharray="3 3"'),
+view:()=>R(0,0,100,100,'#a9d7e8')+peak(26,34,36,66,'#3f6f86')+peak(74,40,44,66,'#4d8099')+R(0,60,100,16,'#2a6f8a')+R(0,72,100,28,'#8a6a49')+R(0,70,100,4,'#c9a36e')+L('M0 62 H100','#fff',1,'opacity="0"')+[10,30,50,70,90].map(x=>R(x-1,54,2,22,'#c9a36e')).join('')+R(0,56,100,2.4,'#c9a36e'),
+slogen:()=>R(0,0,100,100,'#f4b78e')+sun(22,24,10)+P('M-4 100 L30 54 L44 66 L60 12 L86 62 L104 48 V100Z','#35566a')+P('M60 12 L68 34 L62 30 L60 40 L55 30 L50 36Z','#fff')+R(0,78,100,22,'#2a6f8a')+L('M10 88 h30 M60 92 h28','#fff',1.4,'opacity=".3"'),
+kayak:()=>R(0,0,100,100,'#8fcbe4')+sun(80,20,8)+P('M0 40 L24 22 L50 36 L76 20 L100 38 V56 H0Z','#3f6f86')+R(0,52,100,48,'#2a6f8a')+L('M8 66 q6 -3 12 0 t12 0 M60 86 q6 -3 12 0 t12 0','#fff',1.4,'opacity=".35"')+`<g transform="translate(24 62) rotate(-6)">${P('M0 10 Q26 -2 56 8 Q28 20 0 10Z','#e0402f')}${C(26,2,5,'#ffd45a')}${R(22,5,8,6,'#1f5a8c')}${L('M8 -8 L44 16','#12202b',1.6)}${P('M4 -12 L14 -6 L8 -2Z','#12202b')}${P('M40 12 L50 18 L44 22Z','#12202b')}</g>`,
+hotel:()=>R(0,0,100,100,'#cfe7ef')+peak(80,34,44,70,'#6f9bac')+R(0,70,100,30,'#58a15f')+R(14,38,64,38,'#fff7e8')+P('M8 40 L46 14 L84 40Z','#7b2d26')+R(20,48,8,12,'#2f5568')+R(36,48,8,12,'#2f5568')+R(52,48,8,12,'#2f5568')+R(66,48,8,12,'#2f5568')+R(36,62,12,14,'#7a5a3b')+R(46,2,1.6,14,'#12202b')+P('M47.6 2 L58 6 L47.6 10Z','#e0402f')+pine(6,52,.9)+pine(92,54,.8),
+cabin:()=>R(0,0,100,100,'#27506a')+[[14,12],[40,8],[70,16],[88,30],[28,26]].map(([x,y])=>C(x,y,.9,'#fff')).join('')+C(80,22,6,'#ffe6a6')+P('M-4 100 L24 48 L44 66 L66 36 L104 100Z','#1c3e52')+P('M66 36 L72 48 L67 46 L64 52 L60 46Z','#fff')+R(0,72,100,28,'#2d5d45')+`<g transform="translate(28 50)">${R(0,12,40,22,'#e0402f')}${P('M-5 13 L20 -6 L45 13Z','#2a1a16')}${R(8,18,9,9,'#ffd45a')}${R(26,20,9,14,'#2a1a16')}${R(30,-4,5,10,'#6a3d2c')}${L('M32 -6 q6 -6 0 -12 q-5 -5 0 -10','#fff',1.4,'opacity=".7"')}</g>`+pine(10,56,1)+pine(88,60,1.1)+pine(78,64,.8),
+hike:()=>R(0,0,100,100,'#a9d7e8')+cloud(24,18,.9)+P('M0 100 L0 52 L30 40 L60 52 L100 34 V100Z','#58a15f')+P('M0 100 L0 74 L50 62 L100 76 V100Z','#3f7f4b')+L('M22 100 Q30 84 58 80 T50 64 T70 52','#f4ecd6',4)+R(78,56,2,18,'#6a3d2c')+R(70,54,18,7,'#d9a35a')+P('M0 40 L18 22 L36 40Z','#fff','opacity="0"')+`<g transform="translate(52 66)">${C(0,0,3.4,'#ffd0a0')}${R(-3,3,6,10,'#e0402f')}${R(-6,2,4,9,'#1f5a8c','opacity="0"')}</g>`,
+sauna:()=>R(0,0,100,100,'#161c33')+[[10,10],[30,6],[56,14],[86,8],[70,24]].map(([x,y])=>C(x,y,.9,'#fff')).join('')+R(0,76,100,24,'#1f3a2e')+`<g transform="translate(10 44)">${R(0,12,36,24,'#9a6a3f')}${P('M-4 13 L18 -2 L40 13Z','#4a3322')}${R(14,20,10,16,'#4a3322')}${L('M10 8 q5 -6 0 -12 M24 6 q5 -6 0 -12','#fff',1.6,'opacity=".6"')}</g>`+R(58,34,34,24,'#f4ecd6')+R(60,36,30,20,'#ffe6a6')+L('M64 48 l6 -6 l8 8 l8 -10','#e0402f',2)+R(73,58,4,18,'#5a4632')+P('M58 34 L40 48 L40 60 L58 58Z','#ffe6a6','opacity=".18"'),
+troll:()=>R(0,0,100,100,'#cfe7ef')+cloud(78,14,.8)+P('M-4 100 L34 6 L66 38 L104 100Z','#587f6a')+P('M34 6 L42 24 L36 22 L33 30 L28 22Z','#fff')+L('M16 94 H74 L34 80 H66 L30 66 H58 L34 54 H50 L38 42','#3a3f45',5)+L('M16 94 H74 L34 80 H66 L30 66 H58 L34 54 H50 L38 42','#fff',1,'stroke-dasharray="3 3"')+`<g transform="translate(76 64)">${R(0,8,12,12,'#8a8f96','rx="3"')}${C(3,6,3.5,'#8a8f96')}${C(9,5,3.5,'#8a8f96')}${C(3,6,.8,'#fff')}${C(9,5,.8,'#fff')}</g>`,
+canyon:()=>R(0,0,100,100,'#9bc8c0')+P('M0 0 L38 0 L30 100 L0 100Z','#3a4a3f')+P('M100 0 L62 0 L72 100 L100 100Z','#34453a')+R(44,0,12,100,'#fff','opacity=".85"')+L('M46 0 V100 M52 0 V100','#cfe9f0',1.4)+R(26,38,48,4,'#7a5a3b')+R(26,42,48,1.5,'#4a3322')+C(50,92,9,'#fff')+C(40,94,6,'#e6f4f8')+C(60,95,6,'#e6f4f8')};
+const scene=(k,big)=>k.startsWith('ph:')?`<img src="img/${k.slice(3)}${big?'':'_s'}.jpg" alt="" draggable="false">`:`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(SC[k]||SC.hike)()}</svg>`;
+
+/* ---------- data ---------- */
+const IC={
+boat:'<path d="M2.5 15.5h19l-2.6 5H5.2z"/><path d="M5.5 15V11.5h13V15z"/><path d="M8.5 11V7.5h7V11z"/><rect x="10.8" y="3.5" width="2.4" height="4"/><circle cx="8" cy="13.3" r="1" fill="currentColor"/><circle cx="12" cy="13.3" r="1" fill="currentColor"/><circle cx="16" cy="13.3" r="1" fill="currentColor"/>',
+hike:'<circle cx="14" cy="4.2" r="2.4"/><path d="M13.4 8.6l-2.6 5.2 3.4 3.4.8 4.6M10.8 13.8l-2.4 3.8L6.6 21M13.8 10.6l3.4 2.4M18.6 9.4l-1.4 12" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+mountain:'<path d="M1.5 20.5L9.5 5.5l4.2 7.4 2.6-3.6 6.2 11.2z"/><path d="M9.5 5.5l2.6 4.7-2.6-1.3-2.6 1.3z" fill="currentColor"/>',
+view:'<path d="M3 7.5h4l1.6-2.5h6.8L17 7.5h4v12H3z"/><circle cx="12" cy="13" r="4.2" fill="currentColor"/><circle cx="12" cy="13" r="2"/>',
+fish:'<path d="M2.5 12c3.2-5 9.3-6.4 13.2-2.3L21.5 6v12l-5.8-3.7C11.8 18.4 5.7 17 2.5 12z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/>',
+city:'<path d="M3 21V9h6v12zM10 21V4h5v17zM16 21V11h5v10z"/><path d="M5 12h2M5 15h2M12 7h1M12 10h1M12 13h1M18 14h1M18 17h1" stroke="currentColor" stroke-width="1.6"/>',
+kayak:'<path d="M1.5 17c6 3.2 15 3.2 21 0-6-3.2-15-3.2-21 0z"/><circle cx="12" cy="8.2" r="2"/><rect x="10.6" y="10.2" width="2.8" height="4.4" rx="1"/><path d="M5 6.5l14 9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/><ellipse cx="5" cy="6.5" rx="2.6" ry="1.3" transform="rotate(35 5 6.5)"/><ellipse cx="19" cy="15.5" rx="2.6" ry="1.3" transform="rotate(35 19 15.5)"/>',
+cup:'<path d="M4.5 9h11v6.5a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4z"/><path d="M15.5 11h1.8a2.3 2.3 0 0 1 0 4.6h-1.8M8 3c-1 1 1 2 0 3.4M12 3c-1 1 1 2 0 3.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+sauna:'<path d="M3 21V12l7-4.5 7 4.5v9z"/><rect x="8" y="14" width="4" height="7" fill="currentColor"/><path d="M18.5 4c-1.6 1.6 1.6 2.6 0 4.4M21.5 5c-1.6 1.6 1.6 2.6 0 4.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+film:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor"/>',
+car:'<path d="M2.5 16v-3.5l2-5h15l2 5V16z"/><path d="M6.3 9h11.4l1 3H5.3z" fill="currentColor"/><circle cx="7" cy="17" r="2.4"/><circle cx="17" cy="17" r="2.4"/><circle cx="7" cy="17" r=".9" fill="currentColor"/><circle cx="17" cy="17" r=".9" fill="currentColor"/>',
+plane:'<path d="M2 14l8-2 4-8 2 1-2 8 7 1v2h-8l-4 5-2-1 2-5-7-1z"/>',
+road:'<path d="M8.4 22L10.6 2.5h2.8L15.6 22z"/><path d="M12 4.5v3M12 10v3M12 15.5v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+lift:'<path d="M2 5l20 3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M11.6 6.6v3" stroke="#fff" stroke-width="1.8" fill="none"/><rect x="6.5" y="9.6" width="10" height="9" rx="2"/><rect x="8.5" y="11.6" width="6" height="3.4" rx=".8" fill="currentColor"/>',
+canyon:'<path d="M2 3h7l-2 18H2zM22 3h-7l2 18h5z"/><path d="M10.8 3h2.4v18h-2.4z" fill="currentColor"/>',
+lighthouse:'<path d="M9 20.5l1.4-11h3.2L15 20.5z"/><rect x="7.5" y="20.2" width="9" height="2.2" rx=".6"/><rect x="10" y="6" width="4" height="3.4"/><path d="M9.5 6L12 3.2 14.5 6z"/><path d="M9.9 13h4.2l.3 2.5H9.6z" fill="currentColor"/><path d="M7 7.5H3.5M17 7.5h3.5M7.2 4.8L4.5 3.5M16.8 4.8l2.7-1.3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/>'};
+const ICC={boat:'#1f78c1',fish:'#1f78c1',kayak:'#1f78c1',hike:'#2e8b57',mountain:'#2e8b57',canyon:'#2e8b57',view:'#e08a1f',lift:'#e08a1f',lighthouse:'#e08a1f',road:'#e08a1f',city:'#e08a1f',sauna:'#d1503a',film:'#d1503a',cup:'#d1503a',car:'#6b7a8f',plane:'#6b7a8f'};
+const icc=k=>ICC[k]||'#e08a1f';
+const icon=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true">${IC[k]||IC.view}</svg>`;
+const CARS=[
+{id:'A',n:'9-persoonsbusje + kleine auto',s:'Alle koffers in één bus, twee chauffeurs',day:240,lp:17},
+{id:'B',n:'Twee 7-zitters',s:'Twee gelijke auto\'s, ruim voldoende',day:260,lp:18},
+{id:'C',n:'Twee stationwagens',s:'Goedkoopst, wel krap met tien koffers',day:170,lp:14}];
+const N=[
+{id:'vigra',x:398,y:62,t:'Vliegveld Vigra',s:'aankomst',img:'ph:landing',ang:[],kids:[]},
+{id:'alesund',x:318,y:176,t:'Ålesund',s:'30 jul – 2 aug · 3 nachten',img:'ph:alesund',ang:[138,200,262],kids:[
+{id:'a1',u:0.25,tm:'1,5 uur · te voet vanaf het penthouse',ic:'hike',n:'Aksla uitzicht',img:'ph:aksla',tag:'418 treden omhoog',p:0,d:'De trap van het stadspark naar de Fjellstua. Boven zie je de hele stad, de eilanden en de zee. Loop onderweg door het art-nouveaucentrum dat na de brand van 1904 is herbouwd. Gratis.'},
+{id:'a2',u:0.5,tm:'ca. 3,5 uur: 2 × 7 min rijden + ca. 3 uur in het park',base:'alesund',mn:7,km:3,tp:'aqua',fe:0,ic:'fish',n:'Atlanterhavsparken',img:'ph:aqua',tag:'Aquarium · volwassene 275 NOK',nok:275,link:'https://en.atlanterhavsparken.no/billetter-apningstider-og-program',p:24,ca:1,d:'Groot zeewateraquarium net buiten het centrum. Entree volgens de website van het park (omgerekend); openingstijden in de zomer vooraf checken.'},
+{id:'a3',u:0.5,tm:'ca. 3 uur: 2 × 25 min rijden + ca. 2 uur bij de vuurtoren (via tunnels met tol)',base:'alesund',mn:25,km:22,tp:'alnes',fe:0,ic:'lighthouse',n:'Alnes vuurtoren',img:'ph:alnes',tag:'Toren 100 NOK · Godøya',nok:100,link:'https://www.fjordnorway.com/en/see-and-do/visit-at-the-tower-of-alnes-lighthouse-and-experience-centre',p:9,ca:1,d:'De vuurtoren uit 1937 op het eiland Godøya, bijna naast het vliegveld: een kunsttentoonstelling in de toren en een café met de bekende vuurtorentaart. Torenprijs volgens VisitNorway (omgerekend).'}]},
+{id:'runde',x:112,y:232,t:'Runde, vogeleiland',s:'dagtrip vanuit Ålesund',img:'ph:puffins',ang:[-120,-62,-4],about:'Het zuidelijkste grote vogeleiland van Noorwegen, bereikbaar over de weg vanuit Ålesund: 80 km, ca. 1u45 rijden enkele reis (routering van OpenStreetMap). Papegaaiduikers broeden hier in de zomer, maar ze vertrekken in de loop van augustus: wij zitten op het randje, dus geen garantie.',kids:[
+{id:'r1',u:1,tm:'Hele dag: vertrek 15:30 uit Ålesund, terug 23:15',ic:'boat',n:'Papegaaiduikers spotten',img:'ph:puffins',tag:'Puffin-safari vanuit Ålesund · 1995 NOK',nok:1995,link:'https://www.fjordnorway.com/en/see-and-do/puffin-safari-to-runde-from-alesund',p:172,ca:1,d:'Dagtrip met boot en wandeling (45 min) naar de vogelkliffen; vertrek 15:30, terug rond 23:15 volgens FjordNorway.'},
+{id:'r2',u:0.75,tm:'ca. 5,5 uur: 2 × 1u45 rijden + 1–2 uur lopen',base:'alesund',mn:107,km:80,tp:'runde',fe:0,ic:'hike',n:'Wandeling naar de klif',img:'ph:rundecliff',tag:'Gratis · 1–2 uur',p:0,d:'Paden vanaf de parkeerplaats naar de uitkijkpunten boven de zee.'},
+{id:'r3',u:0.25,tm:'ca. 1 uur extra, in dezelfde rit als de klifwandeling',base:'alesund',mn:107,km:80,tp:'runde',fe:0,ic:'lighthouse',n:'Vuurtoren van Runde',img:'ph:rundefyr',tag:'Gratis',p:0,d:'De vuurtoren staat op het hoogste punt van het eiland met uitzicht over open zee.'}]},
+{id:'hjorund',x:258,y:398,t:'Hjørundfjord',s:'tussen stad en berg',img:'ph:hjorund',ang:[160,215,270],about:'De "Alpen van Noorwegen": steile toppen die recht uit de fjord omhoogschieten.',kids:[
+{id:'h1',u:1,tm:'ca. 7 uur: 2 × 1 uur rijden vanaf de hut + 4–5 uur lopen vanaf Øye',base:'cabin',mn:64,km:62,tp:'oye',fe:0,ic:'mountain',n:'Slogen beklimmen',img:'ph:slogen1',tag:'1564 m · zware tocht',p:0,d:'De bekende scherpe top boven de fjord. Alleen voor getrainde wandelaars, met goed weer en goede schoenen.'},
+{id:'h2',u:0.75,tm:'ca. 5 uur: 2 × 1 uur rijden vanaf de hut + 3 uur kajakken (start 10:00 bij Øye)',base:'cabin',mn:64,km:62,tp:'oye',fe:0,ic:'kayak',n:'Kajakken op de fjord',img:'ph:kayak',tag:'Geleide kajaktocht 3 uur · 1799 NOK',nok:1799,link:'https://www.checkyeti.com/en/d/4923/35737',p:155,ca:1,d:'Zes kilometer peddelen op de Hjørundfjord, geleid door Uteguiden; start om 10:00 bij Øye, dagelijks van 9 mei tot 30 september 2027 (CheckYeti, "vanaf" 1799 NOK p.p.).'},
+{id:'h3',u:0.75,tm:'ca. 6 uur: 2 × 1u50 rijden vanuit Ålesund + 2–3 uur lopen (startplek is een schatting)',base:'alesund',mn:108,km:86,tp:'saebo',fe:0,ic:'mountain',n:'Saksa beklimmen',img:'ph:slogen2',tag:'1073 m · zware tocht',p:0,d:'Korte maar steile toptocht boven de Hjørundfjord (3 km, ca. 1100 m stijgen), volgens VisitNorway voor ervaren wandelaars; de afdaling door een smalle kloof is veeleisend.'}]},
+{id:'cabin',x:471,y:270,t:'Berghut Fjellsætra',s:'2 – 6 aug · 4 nachten',img:'ph:cb1',ang:[-122,-60,2],kids:[
+{id:'c1',u:0.5,tm:'3 uur lopen vanaf de deur',ic:'hike',n:'Wandeling vanaf de deur',img:'ph:sykk',tag:'11,6 km · ca. 3 uur',p:0,d:'De Kolhaugen–Bjørnefurhaugen-ronde start bij Fjellsætra zelf. Gemiddeld zwaar, met mooi uitzicht.'},
+{id:'c2',u:0.5,tm:'ca. 3 uur: 2 × 16 min rijden vanaf de hut + gondel en uitzicht',base:'cabin',mn:16,km:11,tp:'strand',fe:0,ic:'lift',n:'Gondel Strandafjellet',img:'ph:strand',tag:'Gondel naar 1042 m · 435 NOK retour',nok:435,link:'https://www.strandafjellet.no/en/gondolbilletter',p:38,ca:1,d:'De gondel in Stranda brengt je van 400 m naar het topstation op 1042 m, met uitzicht over Stranda, de Storfjord en het werelderfgoedgebied. Prijs volgens strandafjellet.no (2026, omgerekend); controleer de openingstijden voor de zomer.'},
+{id:'c3',u:0.5,tm:'ca. 4 uur: 2 × 30 min rijden vanaf de hut + ca. 3 uur lopen',base:'cabin',mn:30,km:23,tp:'stave',fe:0,ic:'hike',n:'Stavekollen (687 m)',img:'ph:stave',tag:'Fjordzicht · vlak bij Sykkylven',p:0,d:'Gemiddeld zware wandeling met breed uitzicht over de fjord (Komoot). Reken op ca. 30 minuten rijden vanaf de hut (schatting).'}]},
+{id:'geiranger',x:668,y:420,t:'Geirangerfjord',s:'dagtrip (ca. 2 uur rijden)',img:'ph:geiranger',ang:[-172,-110,-48],about:'UNESCO-fjord met watervallen en steile wanden. Dagtrip: 112 km, ca. 2u10 rijden vanuit Ålesund enkele reis (routering van OpenStreetMap, plus een veerboot die ik zelf op ca. 200 NOK per auto schat).',kids:[
+{id:'g1',u:1,tm:'Hele dag: 10 uur cruise vanuit Ålesund',ic:'boat',n:'Fjordcruise',img:'ph:cruise',tag:'Vanaf 2247 NOK',nok:2247,link:'https://www.fjordtours.com/en/norway/tours/alesund-geiranger-roundtrip',p:193,ca:1,d:'Retour vanuit Ålesund duurt de cruise ongeveer 10 uur (seizoen 1 apr – 12 okt). Prijs en duur volgens Fjord Tours; handiger vanuit Ålesund dan vanaf de hut.'},
+{id:'g2',u:0.75,tm:'ca. 8,5 uur: 2 × 2u10 rijden vanuit Ålesund (incl. veer) + uitkijkpunten',base:'alesund',mn:127,km:112,tp:'geiranger',fe:200,ic:'road',n:'Ørnevegen',img:'ph:ornevegen',tag:'Gratis · haarspeldbochten',p:0,d:'De Adelaarsweg met elf haarspeldbochten omhoog naar het uitkijkpunt boven Geiranger.'},
+{id:'g3',u:0.25,tm:'ca. 1 uur extra, in dezelfde rit als Ørnevegen',base:'alesund',mn:127,km:112,tp:'geiranger',fe:200,ic:'view',n:'Flydalsjuvet',img:'ph:flydal',tag:'Gratis · uitkijkplatform',p:0,d:'Het beroemde fotopunt boven de fjord, de plek van alle kaartjes.'}]}];
+const WEEKS={
+A:{n:'Laatste week juli',d:'vr 23 – vr 30 jul',ar:'vr 23 jul',fl:367,flMin:337,c2:160,tot2:639,st:{alesund:{n:3,t:'23 – 26 jul'},cabin:{n:4,t:'26 – 30 jul'}},puffin:'Beste kans op papegaaiduikers: het broedseizoen loopt dan nog.'},
+B:{n:'Eerste week augustus',d:'vr 30 jul – vr 6 aug',ar:'vr 30 jul',fl:362,flMin:313,c2:160,tot2:639,st:{alesund:{n:3,t:'30 jul – 2 aug'},cabin:{n:4,t:'2 – 6 aug'}},puffin:'Papegaaiduikers zijn er meestal nog tot ongeveer begin augustus.'},
+C:{n:'Tweede week augustus',d:'vr 6 – vr 13 aug',ar:'vr 6 aug',fl:347,flMin:288,c2:160,tot2:639,st:{alesund:{n:3,t:'6 – 9 aug'},cabin:{n:4,t:'9 – 13 aug'}},puffin:'Papegaaiduikers vertrekken gewoonlijk in de loop van augustus: de kans ze te zien is klein.'}};
+const ORDER=['vigra','alesund','runde','hjorund','cabin','geiranger'];
+const LEGS=ORDER.slice(1).map((id,i)=>[ORDER[i],id,30]).concat([['alesund','cabin',-26]]);
+const STAY1={
+p:{vid:'sp',n:'Fjord Penthouse',sub:'Centrum van Ålesund · 4 slaapkamers · 9 bedden',c:338,tot:1015,pf:'al',link:'https://www.airbnb.nl/rooms/1276062621943629135',facts:['10 gasten','4 slaapkamers','9 bedden','1,5 badkamer','2 balkons','BBQ','Lift','Gratis parkeren','Wasmachine + droger','Wifi'],desc:'"Fjord Penthouse in het centrum van Ålesund". Een appartement in de stad met uitzicht over de fjord en eilanden. Op Airbnb 4,75 sterren (4 reviews).',price:'Airbnb-prijs voor 3 nachten (30 jul – 2 aug 2027, 10 gasten): {tot} in totaal, gecheckt op 12 dec 2026. Andere weken kunnen iets afwijken; pas de prijs per nacht hierboven aan.'},
+h:{vid:'sh',n:'Huis met 6 slaapkamers',sub:'Fjelltun, net buiten het centrum · 6 slaapkamers · 2 badkamers',c:435,tot:1305,pf:'ah',link:'https://www.airbnb.nl/rooms/1384580307709051151',facts:['12 gasten','6 slaapkamers','6 bedden','2 badkamers','200 m²','Veranda met BBQ','Zeezicht','Gratis parkeren (2 plekken)','Keuken met vaatwasser','Wifi','Eigen werkplek','TV'],desc:'Een ruim huis van 200 m² op Fjelltun in Ålesund, van superhost Johnny: veranda met BBQ, uitzicht op zee en een eettafel voor 12. Een klein eindje rijden naar het art-nouveaucentrum. Op Airbnb 4,84 sterren (25 reviews). Een gast schrijft dat er twee verdiepingen zijn met elk drie slaapkamers en één badkamer. Let op: Airbnb noemt 6 bedden, dus check hoe jullie met tien mensen slapen.',price:'Airbnb-prijs voor 3 nachten, 10 gasten: {tot} in totaal, gecheckt op 12 dec 2026 voor 23 – 26 jul, 30 jul – 2 aug en 6 – 9 aug (alle drie hetzelfde). Pas de prijs per nacht hierboven aan als dat verandert.'}};
+const CATS=[{k:'flight',n:'Vlucht',c:'#4fb6c3'},{k:'car',n:'Auto & brandstof',c:'#ffd45a'},{k:'c1',n:'Penthouse',c:'#e0402f'},{k:'c2',n:'Berghut',c:'#f08a5d'},{k:'food',n:'Eten',c:'#7fd08a'},{k:'acts',n:'Activiteiten',c:'#9b8cf0'}];
+const D={n:10,week:'B',wset:false,fl:362,bag:false,c1:338,c2:160,car:'A',acts:[],f1:15,f2:15,dn:0,stay1:'p',dsl:27.3,vis:[],cur:''};
+let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem('no27map2')||'{}'))}catch(e){S={...D}}
+const save=()=>{try{localStorage.setItem('no27map2',JSON.stringify(S))}catch(e){}};
+const byId=id=>N.find(n=>n.id===id);
+const W=()=>WEEKS[S.week]||WEEKS.B;
+if(!WEEKS[S.week])S.week='B';
+N.forEach(n=>n.kids.forEach(k=>{if(k.nok!==undefined)k.p=Math.round(k.nok*NOKEUR)}));
+const ACT=N.flatMap(n=>n.kids.filter(k=>k.p!==undefined).map(k=>({...k,node:n.id})));
+
+function costs(all){const n=S.n,v=id=>all||S.vis.includes(id),car=CARS.find(c=>c.id===S.car)||CARS[0];
+return{flight:v('vigra')?(S.fl+(S.bag?70:0))*n:0,car:v('vigra')?car.day*7+fuel().tot:0,
+c1:v('alesund')?S.c1*W().st.alesund.n:0,c2:v('cabin')?S.c2*W().st.cabin.n:0,
+food:(v('alesund')?(S.f1*W().st.alesund.n+S.dn*45)*n:0)+(v('cabin')?S.f2*W().st.cabin.n*n:0),
+acts:ACT.filter(a=>S.acts.includes(a.id)).reduce((s,a)=>s+a.p,0)*n}}
+const BASEKM=173; /* vliegveld > Ålesund 18 + Ålesund > hut 50 + hut > vliegveld 65 + lokaal rijden 40 */
+const tripsSel=()=>{const t={};ACT.filter(a=>S.acts.includes(a.id)&&a.tp).forEach(a=>{t[a.tp]={km:a.km*2,fe:a.fe||0,n:a.n}});return Object.values(t)};
+function fuel(){const car=CARS.find(c=>c.id===S.car)||CARS[0],tr=tripsSel(),actKm=tr.reduce((s,t)=>s+t.km,0),km=BASEKM+actKm,L=km*car.lp/100,fuelE=L*S.dsl*NOKEUR,ferryN=4*88+tr.reduce((s,t)=>s+t.fe*4,0),ferryE=ferryN*NOKEUR,toll=50;
+return{km,actKm,L,fuelE,ferryE,toll,tot:fuelE+ferryE+toll}}
+const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h}u${String(r).padStart(2,'0')}`:`${h} uur`):`${r} min`};
+const capDays=()=>5.5;
+const usedDays=()=>ACT.filter(a=>S.acts.includes(a.id)).reduce((s,a)=>s+(a.u||0),0);
+const sum=c=>Object.values(c).reduce((a,b)=>a+b,0);
+
+/* ---------- stage ---------- */
+const view=$('view'),stage=$('stage');let vw,vh,base,sw,sh,cam={s:1,tx:0,ty:0};
+const dec=[],EXT=300;
+function buildMap(){
+const cv=document.createElement('canvas').getContext('2d'),p2=new Path2D(LAND);
+const sea=(x,y)=>cv.isPointInPath(p2,x,y,'evenodd');
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const near=(x,y,r)=>N.some(n=>Math.hypot(n.x-x,n.y-y)<r);
+let g='',w='',i=0;
+while(dec.length<230&&i++<12000){const x=rnd()*(1000+2*EXT)-EXT,y=rnd()*(540+2*EXT)-EXT;if(sea(x,y)||near(x,y,70))continue;if(dec.some(d=>Math.hypot(d[0]-x,d[1]-y)<34))continue;dec.push([x,y,rnd()])}
+dec.forEach(([x,y,r])=>{g+=r>.55?`<g transform="translate(${x} ${y}) scale(${1.1+r})">${peak(0,16,18,0,'#9bab8a')}${P('M-16 0 L0 -18 L0 0Z','#7e9170')}</g>`:`<g transform="translate(${x} ${y}) scale(${1.3+r})">${pine(0,-10,.9)}${pine(8,-8,.7,'#2a6b52')}</g>`});
+let j=0;while(j++<1800&&w.length<30000){const x=rnd()*(1000+2*EXT)-EXT,y=rnd()*(540+2*EXT)-EXT;if(!sea(x,y))continue;w+=`<path d="M${x} ${y} q4 -4 8 0 t8 0" />`}
+const pts=ORDER.map(id=>byId(id));
+const seg=LEGS.map(([ai,bi,bend],i)=>{const a=byId(ai),b=byId(bi),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return `<path id="sg${i}" d="M${a.x} ${a.y} Q${mx-dy/l*bend} ${my+dx/l*bend} ${b.x} ${b.y}" fill="none" stroke="${i>=ORDER.length-1?'#ffb347':'#fff'}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".7"/>`}).join('');
+return `<svg viewBox="0 0 1000 540" preserveAspectRatio="none"><defs><linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b7090"/><stop offset="1" stop-color="#0f4562"/></linearGradient></defs>
+<rect x="${-EXT}" y="${-EXT}" width="${1000+2*EXT}" height="${540+2*EXT}" fill="#f1e8cf"/><g opacity=".9">${g}</g>
+<path d="${LAND}" fill="url(#sea)" fill-rule="evenodd"/><path d="${LAND}" fill="none" stroke="#bfeaf5" stroke-width="11" opacity=".22" fill-rule="evenodd"/><path d="${LAND}" fill="none" stroke="#fff" stroke-width="2.4" opacity=".75" fill-rule="evenodd"/>
+<g class="waves" stroke="#fff" stroke-width="1.6" fill="none" opacity=".3" stroke-linecap="round">${w}</g>
+<g class="boat"><g transform="translate(40 76)">${P('M0 6 L30 6 L25 14 L5 14Z','#12202b')}${R(8,-2,14,8,'#fff')}${R(12,-8,6,6,'#e0402f')}</g></g>
+<g class="cloud" opacity=".8" style="animation-delay:-10s"><g transform="translate(0 70) scale(2)">${cloud(30,0)}</g></g>
+<g class="cloud" opacity=".7" style="animation-duration:80s;animation-delay:-45s"><g transform="translate(0 330) scale(2.4)">${cloud(30,0)}</g></g>
+${seg}</svg>`}
+
+const KR=118;
+const LEG={'vigra-alesund':[19,18],'alesund-runde':[107,80],'runde-hjorund':[86,79],'hjorund-cabin':[113,111],'cabin-geiranger':[108,63],'alesund-cabin':[68,50]};
+const LNK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.4-3.4a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3.4 3.4a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>';
+const nodeEls={};
+function buildNodes(){
+stage.innerHTML=buildMap();
+N.forEach(n=>{const el=document.createElement('div');el.className='node';el.dataset.id=n.id;
+const kids=n.kids.map((k,i)=>{const a=n.ang[i]*Math.PI/180,r=KR,d=37,ia=a-.74,ha=a+.74,f=v=>Math.round(v);return `style="--lx:${f(-Math.cos(a)*d)}px;--ly:${f(-Math.sin(a)*d)}px;--x:${f(Math.cos(a)*r)}px;--y:${f(Math.sin(a)*r)}px;--ix:${f(Math.cos(ia)*d)}px;--iy:${f(Math.sin(ia)*d)}px;--hx:${f(Math.cos(ha)*d)}px;--hy:${f(Math.sin(ha)*d)}px"`});
+el.innerHTML=`<button class="main" aria-label="${n.t}: open de stop" data-main>${scene(n.img)}</button><div class="nm">${n.t}</div><div class="tick">✓</div>
+<div class="kids">${n.kids.map((k,i)=>`<button class="kid" ${kids[i]} title="${k.n}" data-kid="${k.id}" ${k.p!==undefined?`aria-pressed="${S.acts.includes(k.id)}"`:''} aria-label="${k.n}">${scene(k.img)}</button><span class="ib" ${kids[i]} title="${k.n}">${icon(k.ic)}</span><button class="vbd" ${kids[i]} data-vote="${k.id}" aria-pressed="false" aria-label="Stem op ${k.n}">♥ <i>0</i></button>${k.link?`<a class="lk" data-ki="${i}" ${kids[i]} href="${k.link}" target="_blank" rel="noopener" title="Controleer prijs en boek: ${k.n}" aria-label="Controleer de prijs van ${k.n} (opent een nieuw tabblad)">${LNK}</a>`:''}`).join('')}</div>`;
+let t;const on=()=>{clearTimeout(t);el.classList.add('fan')},off=()=>{t=setTimeout(()=>el.classList.remove('fan'),260)};
+el.addEventListener('mouseenter',on);el.addEventListener('mouseleave',off);el.addEventListener('focusin',on);el.addEventListener('focusout',off);
+el.addEventListener('click',e=>{const vb=e.target.closest('[data-vote]');if(vb){toggleVote(vb.dataset.vote);return}
+const k=e.target.closest('[data-kid]');
+if(k){const it=ACT.find(a=>a.id===k.dataset.kid);if(it){toggleAct(it.id);return}open(n.id);return}
+if(e.target.closest('[data-main]')){el.classList.add('fan');open(n.id)}});
+stage.appendChild(el);nodeEls[n.id]=el});
+LEGS.forEach(([ai,bi],i)=>{const lg=LEG[ai+'-'+bi];if(!lg)return;const e=document.createElement('div');e.className='rl'+(i>=ORDER.length-1?' dir':'');e.dataset.i=i;e.textContent=`🚗 ${hm(lg[0])} · ${lg[1]} km`;e.title=i>=ORDER.length-1?'Directe route van Ålesund naar de berghut: 50 km, ca. 1u08 rijden (routering van OpenStreetMap, incl. de veerboot Magerholm–Sykkylven, maar zonder wachttijd)':'Rijtijd tussen deze twee stops (routering van OpenStreetMap, zonder wachttijd bij veerboten)';stage.appendChild(e)});
+new MutationObserver(legsFan).observe(stage,{subtree:true,attributes:true,attributeFilter:['class']});
+const pin=document.createElement('div');pin.id='pin';pin.innerHTML=`<div><svg viewBox="0 0 28 40"><path d="M14 38 C2 22 2 16 2 13 A12 12 0 0 1 26 13 C26 16 26 22 14 38Z" fill="#e0402f" stroke="#fff" stroke-width="2.5"/><circle cx="14" cy="13" r="5" fill="#fff"/></svg></div>`;stage.appendChild(pin);
+}
+function layout(){vw=view.clientWidth;vh=view.clientHeight;base=Math.max(vw/1000,vh/540,1.5);sw=1000*base;sh=540*base;
+stage.style.width=sw+'px';stage.style.height=sh+'px';
+N.forEach(n=>{const e=nodeEls[n.id];e.style.left=n.x*base+'px';e.style.top=n.y*base+'px'});
+placeLegs();placePin(false);setCam(false)}
+function legsFan(){const fans=N.filter(n=>{const c=nodeEls[n.id].classList;return c.contains('fan')||c.contains('open')});
+stage.querySelectorAll('.rl').forEach(e=>{const x=e.offsetLeft,y=e.offsetTop,pw=e.offsetWidth+8,ph=e.offsetHeight+8;
+const hit=fans.some(n=>n.kids.some((k,ki)=>{const an=n.ang[ki]*Math.PI/180,kx=n.x*base+Math.cos(an)*KR,ky=n.y*base+Math.sin(an)*KR;return Math.hypot(Math.max(Math.abs(x-kx)-pw/2,0),Math.max(Math.abs(y-ky)-ph/2,0))<66}));
+if(e.classList.contains('off')!==hit)e.classList.toggle('off',hit)})}
+function placeLegs(){const placed=[];
+stage.querySelectorAll('.rl').forEach(e=>{const i=+e.dataset.i,a=byId(LEGS[i][0]),c=byId(LEGS[i][1]),bd=LEGS[i][2],mx=(a.x+c.x)/2,my=(a.y+c.y)/2,dx=c.x-a.x,dy=c.y-a.y,l=Math.hypot(dx,dy)||1,cx=mx-dy/l*bd,cy=my+dx/l*bd,pw=e.offsetWidth+8,ph=e.offsetHeight+8;let best=null;
+const gap=(x,y,ex,ey,rw,rh)=>Math.hypot(Math.max(Math.abs(x-ex)-rw/2,0),Math.max(Math.abs(y-ey)-rh/2,0));
+const cand=[];for(const off of [0,30,-30,52,-52,80,-80,110,-110])for(const t of [.5,.42,.58,.34,.66,.27,.73,.2,.8])cand.push([t,off]);
+for(const [t,off] of cand){let x=((1-t)*(1-t)*a.x+2*(1-t)*t*cx+t*t*c.x)*base,y=((1-t)*(1-t)*a.y+2*(1-t)*t*cy+t*t*c.y)*base;
+const tx=2*(1-t)*(cx-a.x)+2*t*(c.x-cx),ty=2*(1-t)*(cy-a.y)+2*t*(c.y-cy),tl=Math.hypot(tx,ty)||1;x+=-ty/tl*off;y+=tx/tl*off;
+const hit=N.some(n=>{const nx=n.x*base,ny=n.y*base,lw=(nodeEls[n.id].querySelector('.nm').offsetWidth||120)/2+6;
+if(gap(x,y,nx,ny,pw,ph)<46)return true;
+if(Math.abs(x-nx)<lw+pw/2&&y+ph/2>ny+42&&y-ph/2<ny+88)return true;
+return false})||placed.some(q=>Math.abs(q[0]-x)<pw/2+q[2]/2&&Math.abs(q[1]-y)<ph);
+if(!best)best=[x,y];if(!hit){best=[x,y];break}}
+e.style.left=best[0]+'px';e.style.top=best[1]+'px';placed.push([best[0],best[1],pw])});legsFan()}
+function placePin(anim){const n=byId(S.cur||'vigra'),p=$('pin');if(!p)return;p.style.transition=anim?'':'none';p.style.left=n.x*base+'px';p.style.top=n.y*base+'px';if(anim){p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')}}
+function setCam(anim){const mob=vw<760;let s=1,tx=mob?vw/2-390*base:(vw-sw)/2,ty=(vh-sh)/2;
+if(S.cur&&panelOn){const n=byId(S.cur);s=mob?1.35:1.5;const cx=mob?vw/2:(vw-440)/2,cy=mob?vh*.21+20:vh/2;tx=cx-n.x*base*s;ty=cy-n.y*base*s;
+if(driving){const a=driving.a,b=driving.b,fw=mob?vw:vw-440,fh=mob?vh*.42:vh,bw=Math.abs(a.x-b.x)*base+260,bh=Math.abs(a.y-b.y)*base+260;s=Math.max(1,Math.min(s,fw/bw,fh/bh));const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;tx=cx-mx*base*s;ty=cy-my*base*s}}
+tx=Math.min(0,Math.max(vw-sw*s,tx));ty=Math.min(0,Math.max(vh-sh*s,ty));cam={s,tx,ty};stage.style.transition=anim===false?'none':'';stage.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;if(anim===false){void stage.offsetWidth;stage.style.transition=''}}
+
+/* ---------- free camera: drag, wheel, pinch, buttons ---------- */
+const ptrs=new Map();let drag=null,moved=false,pinchD=0;
+function clampCam(){cam.s=Math.min(2.6,Math.max(1,cam.s));const mg=EXT*base*cam.s*.9;cam.tx=Math.min(mg,Math.max(vw-sw*cam.s-mg,cam.tx));cam.ty=Math.min(mg,Math.max(vh-sh*cam.s-mg,cam.ty))}
+function paintCam(smooth){stage.style.transition=smooth?'':'none';stage.style.transform=`translate(${cam.tx}px,${cam.ty}px) scale(${cam.s})`}
+function zoomAt(px,py,f,smooth){const s0=cam.s;cam.s=Math.min(2.6,Math.max(1,s0*f));const k=cam.s/s0;cam.tx=px-(px-cam.tx)*k;cam.ty=py-(py-cam.ty)*k;clampCam();paintCam(smooth)}
+view.addEventListener('pointerdown',e=>{if(e.target.closest('.node'))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(ptrs.size===1){moved=false;drag={x:e.clientX,y:e.clientY,tx:cam.tx,ty:cam.ty}}else if(ptrs.size===2){const [a,c]=[...ptrs.values()];pinchD=Math.hypot(a.x-c.x,a.y-c.y);drag=null}});
+view.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
+if(ptrs.size===2){const [a,c]=[...ptrs.values()],d=Math.hypot(a.x-c.x,a.y-c.y),r=view.getBoundingClientRect();if(pinchD)zoomAt((a.x+c.x)/2-r.left,(a.y+c.y)/2-r.top,d/pinchD);pinchD=d;moved=true;return}
+if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved){if(Math.hypot(dx,dy)<5)return;moved=true;try{view.setPointerCapture(e.pointerId)}catch(_){}view.classList.add('grab')}cam.tx=drag.tx+dx;cam.ty=drag.ty+dy;clampCam();paintCam()}});
+const endP=e=>{ptrs.delete(e.pointerId);pinchD=0;if(ptrs.size===1){const q=[...ptrs.values()][0];drag={x:q.x,y:q.y,tx:cam.tx,ty:cam.ty}}if(!ptrs.size){drag=null;view.classList.remove('grab');setTimeout(()=>{moved=false},60)}};
+view.addEventListener('pointerup',endP);view.addEventListener('pointercancel',endP);
+view.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault()}},true);
+view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0018)))},{passive:false});
+const zoomBtn=f=>zoomAt((panelOn&&vw>=760?(vw-440)/2:vw/2),vh/2,f,true);
+$('zin').onclick=()=>zoomBtn(1.4);$('zout').onclick=()=>zoomBtn(1/1.4);$('zhome').onclick=()=>setCam();
+/* ---------- budget bank ---------- */
+let lastN=-1;
+function bills(n){let s='';if(!n)return `<rect x="10" y="80" width="66" height="22" rx="4" fill="none" stroke="#9db4bf" stroke-dasharray="4 4"/><text x="43" y="95" font-size="10" fill="#9db4bf" text-anchor="middle" font-family="Archivo">leeg</text>`;
+for(let i=0;i<n;i++){const y=82-i*2.7,x=10+((i*37)%7)-3,top=i===n-1;
+s+=`<g transform="translate(${x} ${y})" ${top?'id="bill"':''}><rect y="4" width="66" height="22" rx="3" fill="#1d5e3a"/><rect width="66" height="22" rx="3" fill="${i%2?'#3a9a63':'#2e8b57'}" stroke="#1d5e3a" stroke-width="1"/>${top?`<rect x="4" y="3" width="58" height="16" rx="2" fill="none" stroke="#bfe8cc" stroke-width="1" opacity=".7"/><circle cx="33" cy="11" r="6.5" fill="#bfe8cc"/><text x="33" y="15" font-size="10" font-weight="700" text-anchor="middle" fill="#1d5e3a" font-family="Archivo Black">€</text><circle cx="9" cy="11" r="2.4" fill="#bfe8cc"/><circle cx="57" cy="11" r="2.4" fill="#bfe8cc"/>`:''}</g>`}
+return s}
+function bank(){const c=costs(),tot=sum(c),pp=tot/S.n,nb=Math.min(30,Math.ceil(pp/50));
+const b=$('bank');b.innerHTML=`<svg viewBox="0 0 92 110" aria-hidden="true">${bills(nb)}</svg><div><div class="lb">Per persoon tot nu toe</div><div class="big" id="bpp">${eur(pp)}</div><div class="sm">Groep ${eur(tot)} · ${S.vis.length}/${ORDER.length} stops · dagen ${usedDays().toLocaleString('nl-NL')}/${capDays().toLocaleString('nl-NL')}</div></div>`;
+if(lastN>=0&&Math.round(pp)!==lastN){const e=$('bpp');e.classList.add('pop')}lastN=Math.round(pp);b.setAttribute('aria-label',`Budget: ${eur(pp)} per persoon, ${eur(tot)} voor de groep. Open de rekensom.`)}
+
+/* ---------- panel ---------- */
+let panelOn=false,overview=false;const panel=$('panel'),pc=$('pc');
+const num=(k,v,min,max,step)=>`<input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}">`;
+function stayBox(key,fk,o){return `<div class="gal">${[1,2,3,4,5].map(i=>`<img src="img/${o.pf}${i}.jpg" alt="Foto ${i} van ${o.n}" loading="lazy">`).join('')}</div><div class="facts">${o.facts.map(f=>`<span>${f}</span>`).join('')}</div><p>${o.desc}</p>
+<div class="box"><h3>Prijs per nacht, hele huis</h3><div class="row"><span class="pr">€</span><input type="number" data-k="${key}" min="0" step="10" value="${S[key]}" aria-label="Prijs per nacht"><span class="mute" data-v="${key}s"></span></div><p class="mute" style="margin:8px 0 0">${o.price.replace('{tot}',eur(o.tot))}</p></div>
+<div class="box"><h3>Boodschappen per persoon per dag</h3><div class="big2" data-v="${fk}"></div>${num(fk,S[fk],15,60,1)}${key==='c1'?`<div class="row" style="justify-content:space-between"><span>Uit eten (ca. €45 p.p.)</span><span class="pr" data-v="dn"></span></div>${num('dn',S.dn,0,3,1)}`:''}<p class="mute" style="margin:0">Noorwegen is duur; samen koken scheelt veel.</p></div>
+<a class="ln" href="${o.link}" target="_blank" rel="noopener">Alles bekijken op Airbnb ↗</a>`}
+function stayPick(){return `<h3>Kies je verblijf in Ålesund</h3><p class="mute" style="margin:4px 0 10px">Twee Airbnb's om uit te kiezen. Stem met het hartje en kies er één voor het budget.</p><div class="stays">${Object.entries(STAY1).map(([k,o])=>`<div class="stay" aria-pressed="${S.stay1===k}"><button class="sel" data-stay="${k}" aria-pressed="${S.stay1===k}"><img src="img/${o.pf}1.jpg" alt=""><span><b>${o.n}</b><small>${o.sub}</small><span class="pr">${eur(o.tot)} voor 3 nachten · ${eur(o.tot/S.n)} p.p.</span></span></button><button class="vt" data-vote="${o.vid}" aria-pressed="false">♥ Ik kies deze <i>0</i></button></div>`).join('')}</div>`}
+function body(n){
+if(n.id==='vigra')return `<p>De eerste stop. De KLM-vluchten landen rond 23:00, dus de eerste avond is alleen inchecken. Het vliegveld ligt op een eiland net buiten Ålesund; van hieruit rijden jullie in ca. 20 minuten naar het penthouse.</p>
+<div class="box"><h3>Retourvlucht per persoon</h3><div class="big2" data-v="fl"></div>${num('fl',S.fl,200,700,5)}<div class="row" style="justify-content:space-between"><span class="mute">€200</span><span class="mute">€700</span></div><label class="tog"><input type="checkbox" data-k="bag" ${S.bag?'checked':''}>Ruimbagage erbij (ca. €70 p.p.)</label><p class="mute" style="margin:0">Gecheckt op Kayak (12 dec 2026, tien volwassenen, ${W().d}): KLM rechtstreeks vanaf €${W().fl} retour per persoon, de goedkoopste optie is €${W().flMin} met een tussenstop in Oslo (SAS/Norwegian). Tickets worden nog duurder of goedkoper; prijzen zijn een momentopname. <a href="https://www.klm.nl/nl-nl/vluchten-amsterdam-naar-alesund" target="_blank" rel="noopener">Check klm.nl ↗</a></p></div>
+<div class="box"><h3>Huurauto's voor tien</h3>${CARS.map(c=>`<label class="opt"><input type="radio" name="car" data-k="car" value="${c.id}" ${S.car===c.id?'checked':''}><span><b>${c.n}</b><span class="mute">${c.s}</span></span><span class="pr" data-v="car${c.id}"></span></label>`).join('')}<p class="mute" style="margin:10px 0 0">Zeven dagen huur voor de twee auto's samen. Basis: een 9-persoonsbusje bij Sixt Ålesund vanaf ca. $156 per dag (Kayak); de huurprijs voor deze week is mijn schatting. Brandstof, tol en veerboot staan hieronder apart.</p></div>
+<div class="box"><h3>Brandstof, tol en veerboot</h3><div class="big2" data-v="fuelTot"></div><p class="mute" style="margin:4px 0 8px" data-v="fuelTxt"></p><div class="row"><span>Dieselprijs</span><input type="number" data-k="dsl" min="15" max="45" step="0.1" value="${S.dsl}" aria-label="Dieselprijs in NOK per liter"><span class="mute">NOK per liter</span></div><p class="mute" style="margin:8px 0 0">Diesel gemiddeld 27,26 NOK per liter in oktober 2026 (Statistics Norway), omgerekend tegen 1 euro = 10,75 NOK (koers van 11 dec 2026). Verbruik is mijn schatting per autokeuze (17, 18 of 14 liter per 100 km voor beide auto's samen). Veerboot Magerholm–Sykkylven: 88 NOK per auto, vier keer (heen en terug, twee auto's). Tol: ca. €50 totaal (schatting).</p></div>`;
+if(n.id==='alesund')return stayPick()+stayBox('c1','f1',STAY1[S.stay1]);
+if(n.id==='cabin')return stayBox('c2','f2',{pf:'cb',n:'Furetun Panorama Huisje',link:'https://www.airbnb.nl/rooms/1835768369623764656',facts:['10 gasten','3 slaapkamers','10 bedden','1 badkamer','Privé-sauna','Open haard','Beamer','Terras','Wasmachine','Wifi','Gratis parkeren'],desc:'"Furetun Panorama Huisje op Fjellsætra" in Sykkylven: het berghuisje met een privé-sauna en een beamer voor filmavonden. Let op: maar één badkamer voor tien mensen.',tot:W().tot2,price:'Airbnb-prijs voor 4 nachten (2 – 6 aug 2027, 10 gasten): {tot} in totaal, gecheckt op 12 dec 2026. Andere weken kunnen iets afwijken. De veerboot Magerholm–Sykkylven kost ca. 88 NOK (± €8) per auto; passagiers gratis.'});
+return `<p>${n.about}</p>`}
+function actsList(n){if(!n.kids.length)return '';const any=n.kids.some(k=>k.p!==undefined);
+return `<h3 style="margin-top:18px">Top 3 hier</h3><p class="mute" style="margin:4px 0 0" id="vnote"></p><div class="acts">${n.kids.map(k=>{const tg=k.p!==undefined;return `<div class="ac"><span class="im">${scene(k.img)}</span><span><b>${k.n}</b><small>${k.tag}</small>${k.tm?`<small style="display:block;color:#a8452f">⏱ ${k.tm}</small>`:''}${k.mn?`<small style="display:block;color:#1f5a8c">🚗 ${hm(k.mn)} rijden enkele reis (${k.km} km vanaf ${k.base==='cabin'?'de hut':'Ålesund'}) · ca. ${eur(k.km*2*(CARS.find(c=>c.id===S.car)||CARS[0]).lp/100*S.dsl*NOKEUR)} brandstof${k.fe?' + veer':''}${(k.tp==='runde'||k.tp==='geiranger'||k.tp==='saebo')?' (gedeeld met de andere activiteit(en) in dezelfde rit)':''}</small>`:'<small style="display:block;color:#1f5a8c">🚗 Geen autorit nodig</small>'}<small style="display:block;margin-top:2px">${k.d}${k.id==='r1'?' '+W().puffin:''}</small>${k.link?`<a class="chk" href="${k.link}" target="_blank" rel="noopener">Prijs checken en boeken ↗</a>`:''}</span><span class="pr">${tg?(k.p?(k.ca?'ca. ':'')+eur(k.p):'gratis'):''}</span><span class="vr"><button class="vt" data-vote="${k.id}" aria-pressed="false">♥ Ik wil dit <i>0</i></button>${tg?`<button class="vt ad" data-act="${k.id}" aria-pressed="${S.acts.includes(k.id)}">Reken mee in budget</button>`:''}</span></div>`}).join('')}</div>`}
+function stayTxt(n){if(n.id==='alesund'||n.id==='cabin'){const s=W().st[n.id];return `${s.t} · ${s.n} nachten`}if(n.id==='vigra')return W().ar+' · aankomst rond 23:00';return n.s}
+function nextId(){const i=ORDER.indexOf(S.cur);const r=ORDER.slice(i+1).concat(ORDER.slice(0,i+1)).find(id=>!S.vis.includes(id));return r}
+function render(){if(overview){renderOverview();return}const n=byId(S.cur);if(!n)return;
+const nx=nextId();
+pc.innerHTML=`<div class="hero">${scene(n.id==='alesund'?'ph:'+STAY1[S.stay1].pf+'1':n.id==='cabin'?'ph:cb4':n.img,true)}<h2>${n.t}</h2></div><div class="pb"><div class="kick">${stayTxt(n)}</div>${body(n)}${actsList(n)}<div class="row" style="margin-top:18px">${nx?`<button class="go" data-next>Volgende stop: ${byId(nx).t} →</button>`:`<button class="go" data-sum>Bekijk de rekensom →</button>`}<button class="ln ghost" data-close>Terug naar de kaart</button></div></div>`;upd()}
+function planner(){const u=usedDays(),c=capDays(),over=u>c;const sel=ACT.filter(a=>S.acts.includes(a.id)&&a.u);
+return `<h3 style="margin-top:18px">Past het in de dagen?</h3><div class="box" style="${over?'border-color:#e0402f':''}"><div class="big2" style="color:${over?'#e0402f':'inherit'}">${u.toLocaleString('nl-NL')} van ${c.toLocaleString('nl-NL')} dagen</div><p class="mute" style="margin:4px 0 0">${over?'Te veel voor de beschikbare dagen: haal een activiteit weg. ':'Zo veel dagen kosten je gekozen activiteiten, reistijd meegerekend. '}Reken: aankomst rond 23:00, vertrek op de laatste dag, en een halve dag voor de verhuizing van Ålesund naar de berghut.</p>${sel.length?`<ul class="mute" style="margin:8px 0 0;padding-left:18px">${sel.map(a=>`<li>${a.n}: ${a.tm}</li>`).join('')}</ul>`:''}</div>`}
+function topVotes(){const l=ACT.concat(N.flatMap(n=>n.kids.filter(k=>k.p===undefined).map(k=>({...k,node:n.id})))).map(a=>({a,v:vc(a.id)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,5);
+return `<h3 style="margin-top:18px">Favorieten van de groep</h3>${l.length?`<div class="acts">${l.map(x=>`<div class="ac" style="grid-template-columns:56px 1fr auto"><span class="im">${scene(x.a.img)}</span><span><b>${x.a.n}</b><small>${byId(x.a.node).t}</small></span><span class="pr">♥ ${x.v}</span></div>`).join('')}</div>`:'<p class="mute">Nog geen stemmen. Geef een hartje bij de activiteiten die je wilt doen.</p>'}`}
+function renderOverview(){const a=costs(),f=costs(true),n=S.n,tot=sum(a),totF=sum(f),mx=Math.max(...CATS.map(c=>f[c.k]/n),1);
+const left=ORDER.filter(id=>!S.vis.includes(id)&&['vigra','alesund','cabin'].includes(id)).map(id=>byId(id).t);
+pc.innerHTML=`<div class="hero">${scene('land')}<h2>De rekensom</h2></div><div class="pb"><div class="kick">Zo staat het er nu voor</div><div class="big2">${eur(tot/n)} p.p.</div><p class="mute">Groep van ${n}: ${eur(tot)}. Als je alles bezoekt en aanvinkt kom je op ca. <b>${eur(totF/n)}</b> p.p. (${eur(totF)}).${left.length?` Nog niet bezocht: ${left.join(', ')}.`:''}</p>
+<div class="bars">${CATS.map(c=>`<div><span>${c.n}</span><i><u style="width:${f[c.k]/n/mx*100}%;background:${c.c}"></u><s style="width:${a[c.k]/n/mx*100}%;background:${c.c}"></s></i><b>${eur(a[c.k]/n)}</b></div>`).join('')}</div>
+${planner()}${topVotes()}<div class="row" style="margin-top:16px"><span>Aantal mensen</span><span class="stepper"><button data-n="-1" aria-label="Eén persoon minder">−</button><span>${n}</span><button data-n="1" aria-label="Eén persoon meer">+</button></span></div>
+<div class="row" style="margin-top:16px"><button class="go" data-final>Eindoverzicht en boeken →</button><button class="ln ghost" data-close>Terug naar de kaart</button><button class="ln ghost" data-reset>Opnieuw beginnen</button></div><details style="margin-top:18px"><summary class="mute">Foto-credits</summary><p class="mute">Airbnb-foto's: de verhuurders van de drie woningen. Overige foto's via Wikimedia Commons:</p><ul class="mute">${cred}</ul></details></div>`}
+const V={fl:()=>eur(S.fl+(S.bag?70:0)),c1s:()=>`${W().st.alesund.n} nachten = ${eur(S.c1*W().st.alesund.n)} · ${eur(S.c1*W().st.alesund.n/S.n)} p.p.`,c2s:()=>`${W().st.cabin.n} nachten = ${eur(S.c2*W().st.cabin.n)} · ${eur(S.c2*W().st.cabin.n/S.n)} p.p.`,f1:()=>eur(S.f1)+' / dag',f2:()=>eur(S.f2)+' / dag',dn:()=>S.dn+'×',
+carA:()=>eur(CARS[0].day*7/S.n)+' p.p. huur',carB:()=>eur(CARS[1].day*7/S.n)+' p.p. huur',carC:()=>eur(CARS[2].day*7/S.n)+' p.p. huur',fuelTot:()=>eur(fuel().tot)+' totaal · '+eur(fuel().tot/S.n)+' p.p.',fuelTxt:()=>{const f=fuel();return `${Math.round(f.km)} km rijden (${BASEKM} km basis + ${Math.round(f.actKm)} km voor je gekozen activiteiten) = ca. ${Math.round(f.L)} liter diesel = ${eur(f.fuelE)}; veerboot ${eur(f.ferryE)}; tol ${eur(f.toll)}.`}};
+function upd(){pc.querySelectorAll('[data-v]').forEach(e=>{const f=V[e.dataset.v];if(f)e.textContent=f()});
+document.querySelectorAll('[data-kid]').forEach(k=>{if(k.hasAttribute('aria-pressed'))k.setAttribute('aria-pressed',S.acts.includes(k.dataset.kid))});
+pc.querySelectorAll('[data-act]').forEach(k=>k.setAttribute('aria-pressed',S.acts.includes(k.dataset.act)));
+N.forEach(n=>nodeEls[n.id].classList.toggle('seen',S.vis.includes(n.id)));
+LEGS.forEach(([ai,bi],i)=>{const e=$('sg'+i);if(e){const ok=S.vis.includes(ai)&&S.vis.includes(bi);e.setAttribute('stroke',ok?'#ffd45a':(i>=ORDER.length-1?'#ffb347':'#fff'));e.setAttribute('stroke-dasharray',ok?'none':'2 9');e.setAttribute('stroke-width',ok?'4':'3')}});
+paintVotes();bank();$('wkb').textContent='📅 '+W().d;const ts=document.querySelector('#title span');if(ts)ts.textContent=W().d.replace('vr ','')+' · 10 vrienden · Sunnmøre';save()}
+/* ---------- votes: shared through the artifact database when available ---------- */
+let vstate='pending',vdis=false,writeFail=false;let vdb=null,myId=null,shared=false,others={},mine=new Set(),wOthers={A:0,B:0,C:0},myWeek=null;
+try{myWeek=localStorage.getItem('no27week')||null}catch(e){}
+try{mine=new Set(JSON.parse(localStorage.getItem('no27votes')||'[]'))}catch(e){}
+const vc=id=>(others[id]||0)+(mine.has(id)?1:0);
+function paintVotes(){document.querySelectorAll('[data-vote]').forEach(b=>{const id=b.dataset.vote,n=vc(id);b.setAttribute('aria-pressed',mine.has(id));const i=b.querySelector('i');if(i)i.textContent=n;if(b.classList.contains('vbd'))b.style.visibility=n||mine.has(id)?'':'visible'});
+const vw=$('vwarn');if(vw){const show=vstate==='off'&&!vdis;vw.hidden=!show;document.body.classList.toggle('vw',show)}
+const nt=$('vnote');if(nt)nt.textContent=shared?'Stemmen worden gedeeld met iedereen die de kaart opent.':'Je stemmen blijven nu alleen op dit apparaat.'}
+let wt;function pushVotes(){try{localStorage.setItem('no27votes',JSON.stringify([...mine]));if(myWeek)localStorage.setItem('no27week',myWeek)}catch(e){}
+if(!vdb||!myId)return;clearTimeout(wt);wt=setTimeout(()=>{vdb.doc('votes/'+myId).set({up:[...mine],week:myWeek||'',t:Date.now()}).then(()=>{writeFail=false;shared=true;vstate='ok';paintVotes()}).catch(()=>{writeFail=true;shared=false;vstate='off';paintVotes()})},500)}
+function toggleVote(id){if(mine.has(id))mine.delete(id);else mine.add(id);paintVotes();pushVotes();if(overview)renderOverview()}
+const onVotes=snap=>{const o={},wo={A:0,B:0,C:0};let m=null,mw=null;snap.docs.forEach(x=>{const dd=x.data()||{},up=Array.isArray(dd.up)?dd.up:[];if(x.id===myId){m=up;mw=dd.week;return}if(WEEKS[dd.week])wo[dd.week]++;up.forEach(id=>{if(typeof id==='string')o[id]=(o[id]||0)+1})});wOthers=wo;if(!wt&&WEEKS[mw]&&!myWeek)myWeek=mw;
+others=o;if(m&&!wt)mine=new Set(m.filter(x=>typeof x==='string'));shared=!writeFail;vstate=shared?'ok':'off';paintVotes();if(overview)renderOverview();if(welOn)renderWelcome()};
+/* Supabase (used when the page is hosted outside Claude and config.js defines window.SB = {url, key}).
+   Plain REST calls: each browser signs in anonymously (own user id), reads every vote row and writes only its own row (row-level security enforces that). */
+async function initSB(){const url=window.SB.url.replace(/\/$/,''),key=window.SB.key;
+const H=(t,x)=>Object.assign({apikey:key,Authorization:'Bearer '+(t||key),'Content-Type':'application/json'},x||{});
+let ses=null;try{ses=JSON.parse(localStorage.getItem('no27sb')||'null')}catch(e){}
+const store=r=>{ses={at:r.access_token,rt:r.refresh_token,exp:Date.now()+(r.expires_in||3600)*1000-60000,id:(r.user&&r.user.id)||(ses&&ses.id)};try{localStorage.setItem('no27sb',JSON.stringify(ses))}catch(e){}};
+async function auth(){if(ses&&ses.at&&ses.exp>Date.now())return ses;
+if(ses&&ses.rt){const r=await fetch(url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:H(),body:JSON.stringify({refresh_token:ses.rt})});if(r.ok){store(await r.json());return ses}}
+const r=await fetch(url+'/auth/v1/signup',{method:'POST',headers:H(),body:'{}'});if(!r.ok)throw new Error('auth '+r.status);store(await r.json());return ses}
+const a=await auth();myId=String(a.id);
+vdb={doc:()=>({set:async o=>{const s=await auth();const r=await fetch(url+'/rest/v1/votes?on_conflict=user_id',{method:'POST',headers:H(s.at,{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({user_id:s.id,up:o.up,week:o.week||'',updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('write '+r.status)}})};
+const pull=async()=>{try{const s=await auth();const r=await fetch(url+'/rest/v1/votes?select=user_id,up,week',{headers:H(s.at)});if(!r.ok)throw new Error('read '+r.status);const rows=await r.json();onVotes({docs:rows.map(x=>({id:String(x.user_id),data:()=>x}))})}catch(e){shared=false;vstate='off';paintVotes()}};
+await pull();setInterval(()=>{if(!document.hidden)pull()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
+async function initVotes(){setTimeout(()=>{if(vstate==='pending'){vstate='off';paintVotes()}},8000);try{
+if(!window.claude||!claude.use){if(window.SB&&window.SB.url&&window.SB.key){const t=$('vwtxt');if(t)t.textContent='Ze blijven alleen op dit apparaat, dus de rest van de groep ziet ze niet. Probeer de pagina te herladen.';await initSB();return}vstate='off';paintVotes();return}
+const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u){vstate='off';paintVotes();return}myId=String(await u.id());vdb=d;try{if(await u.can('data.write')===false){writeFail=true}}catch(e){}
+d.collection('votes').onSnapshot(onVotes,()=>{shared=false;vstate='off';paintVotes()})}catch(e){vstate='off';paintVotes()}}
+$('vwx').onclick=()=>{vdis=true;paintVotes()};
+/* ---------- final screen: favourites and where to book ---------- */
+const fin=$('final');fin.prepend($('welcome').querySelector('.wbg').cloneNode(true));
+const LNKS={flight:'https://www.klm.nl/nl-nl/vluchten-amsterdam-naar-alesund',car:'https://www.sixt.nl'};
+function renderFinal(){const w=W(),o=STAY1[S.stay1],all=costs(true),tot=sum(all)/S.n,n=S.n;
+const pool=ACT.concat(N.flatMap(x=>x.kids.filter(k=>k.p===undefined).map(k=>({...k,node:x.id}))));
+let picks=pool.map(a=>({a,v:vc(a.id)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,6);
+const row=(im,t,sub,right,link)=>{const inner=`<span class="im">${im}</span><span><b>${t}</b><small>${sub}</small></span><span>${right}</span>`;return link?`<a class="fr" href="${link}" target="_blank" rel="noopener">${inner}</a>`:`<div class="fr">${inner}</div>`};
+const aPrice=a=>a.p===undefined?'':a.p?`ca. ${eur(a.p)} p.p.`:'gratis';
+const favs=picks.length?picks.map(x=>row(`<img src="img/${(x.a.img||'').replace('ph:','')}_s.jpg" alt="" onerror="this.parentNode.textContent='★'">`,x.a.n,`${byId(x.a.node).t} · ${aPrice(x.a)}`,`<span class="hv">♥ ${x.v}</span>`)).join(''):'<p>Nog geen stemmen. Geef een hartje bij de activiteiten die je wilt doen, dan verschijnen ze hier.</p>';
+const sv=[['p',STAY1.p],['h',STAY1.h]];
+const chosen=ACT.filter(a=>a.link&&(S.acts.includes(a.id)||picks.some(x=>x.a.id===a.id)));
+const book=[row('✈','Vlucht Amsterdam – Ålesund (KLM)',`${w.d} · ${eur(S.fl)} p.p. retour`,'<span class="go2">Boeken ↗</span>',LNKS.flight),
+row('🏠','Ålesund: '+o.n,`3 nachten (${w.st.alesund.t}) · ${eur(o.tot)} totaal · ${eur(o.tot/n)} p.p.`,'<span class="go2">Airbnb ↗</span>',o.link),
+row('🏔','Berghut Fjellsætra',`4 nachten (${w.st.cabin.t}) · ${eur(w.tot2)} totaal · ${eur(w.tot2/n)} p.p.`,'<span class="go2">Airbnb ↗</span>','https://www.airbnb.nl/rooms/1835768369623764656'),
+row('🚗','Huurauto\'s vanaf Vigra',`${(CARS.find(c=>c.id===S.car)||CARS[0]).n} · ${eur((CARS.find(c=>c.id===S.car)||CARS[0]).day*7/n)} p.p. huur + ca. ${eur(fuel().tot/n)} p.p. brandstof en veer`,'<span class="go2">Sixt ↗</span>',LNKS.car)].join('');
+const acts=chosen.length?chosen.map(a=>row(`<img src="img/${a.img.replace('ph:','')}_s.jpg" alt="">`,a.n,a.tag,'<span class="go2">Prijs en boeken ↗</span>',a.link)).join(''):'<p>Kies activiteiten met een hartje of vink ze aan voor het budget, dan staan hier de boekingslinks.</p>';
+$('fcont').innerHTML=`<div class="wi"><div class="kick" style="color:#7dffc4">Noorwegen 2027 · het plan</div><h1>Zo gaan <em>we</em></h1>
+<p class="lead">${w.n} (${w.d}) · ${n} vrienden · ca. <b>${eur(tot)}</b> p.p. als je alles bezoekt en aanvinkt.</p>
+<div class="fgrid"><section class="fc"><h3>Favorieten van de groep</h3>${favs}<p style="margin:10px 0 0">Verblijf in Ålesund: Penthouse ♥ ${vc('sp')}, Huis ♥ ${vc('sh')}. Week: ${Object.entries(WEEKS).map(([k,x])=>`${x.d.replace('vr ','').replace('vr ','')} ♥ ${wv(k)}`).join(' · ')}.</p></section>
+<section class="fc"><h3>Eerst boeken</h3>${book}</section>
+<section class="fc"><h3>Activiteiten: prijs checken en boeken</h3>${acts}</section></div>
+<p class="mute" style="margin-top:16px;color:#b9cfdb;max-width:80ch">Prijzen gecheckt op 12 dec 2026 op de officiële pagina's. Activiteiten zijn de prijzen van 2026 (voor 2027 kunnen ze iets hoger zijn); NOK omgerekend tegen 1 euro = 10,75 NOK. Vlucht en Airbnb's zijn de prijzen voor jullie datums. Boek vluchten en Airbnb's als eerste.</p>
+<div class="row" style="margin-top:18px"><button class="go" data-fback>Terug naar de kaart</button><button class="ln ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" data-fsum>Naar de rekensom</button></div></div>`}
+function openFinal(){stopDrive();fin.hidden=false;renderFinal();fin.scrollTop=0}
+fin.addEventListener('click',e=>{if(e.target.closest('[data-fback]')){fin.hidden=true}else if(e.target.closest('[data-fsum]')){fin.hidden=true;openSum()}});
+/* ---------- week vote / welcome ---------- */
+let welOn=false;const wel=$('welcome');
+const wv=w=>(wOthers[w]||0)+(myWeek===w?1:0);
+function renderWelcome(){const best=Math.max(...Object.keys(WEEKS).map(wv)),minFl=Math.min(...Object.values(WEEKS).map(w=>w.fl));
+$('wcont').innerHTML=`<div class="wi"><div class="kick" style="color:#7dffc4">Noorwegen 2027 · Sunnmøre · 10 vrienden</div><h1>Wanneer gaan <em>we?</em></h1><p class="lead">Fjorden, besneeuwde bergen en lange lichte avonden. Stem op een week: de prijzen voor vlucht en huisjes zijn echt opgezocht (12 dec 2026) en het budget past zich aan.</p><div class="chips"><span>✈ 7 dagen</span><span>🏠 3 nachten Ålesund</span><span>⛰ 4 nachten in de berg</span><span>👥 10 vrienden</span></div>
+<div class="wks">${Object.entries(WEEKS).map(([k,w])=>{const n=wv(k),tot=STAY1[S.stay1].tot+w.tot2;return `<button class="wk" data-w="${k}" aria-pressed="${myWeek===k||(!myWeek&&S.week===k&&S.wset)}"><span class="wd">${w.d}</span><b>${w.n}</b><span class="wbs">${best>0&&n===best?'<span class="wf">Favoriet van de groep</span>':''}${w.fl===minFl?'<span class="wf" style="background:#7dffc4">Goedkoopste vlucht</span>':''}</span><span class="wvt">♥ ${n} ${n===1?'stem':'stemmen'}</span><span class="wl">Vlucht (KLM): ${eur(w.fl)} p.p.<br>Huisjes: ${eur(tot)} totaal, ${eur(tot/S.n)} p.p.</span><small>Drie nachten in Ålesund (${w.st.alesund.t}), vier nachten in de berghut (${w.st.cabin.t}).</small></button>`}).join('')}</div>
+<div class="row" style="justify-content:center;margin-top:18px"><button class="go" data-wgo>Naar de kaart →</button></div>
+<p class="mute" style="color:#b9cfdb;text-align:center;margin:14px auto 0">${shared?'Stemmen worden gedeeld met iedereen die dit opent.':'Je stem blijft nu alleen op dit apparaat.'} Je kunt later wisselen met de knop rechtsboven.</p></div>`}
+function openWelcome(){welOn=true;wel.hidden=false;renderWelcome()}
+function applyWeek(w){stopDrive();S.week=w;S.wset=true;const W0=WEEKS[w];S.fl=W0.fl;S.c1=STAY1[S.stay1].c;S.c2=W0.c2;S.vis=[];S.cur='';panelOn=false;overview=false;panel.classList.remove('on');buildNodes();layout();initPlane();upd()}
+wel.addEventListener('click',e=>{const c=e.target.closest('[data-w]');if(c){myWeek=c.dataset.w;pushVotes();applyWeek(myWeek);renderWelcome();return}
+if(e.target.closest('[data-wgo]')){if(!S.wset)applyWeek(S.week);welOn=false;wel.hidden=true;setCam()}});
+function toggleAct(id){S.acts=S.acts.includes(id)?S.acts.filter(x=>x!==id):[...S.acts,id];upd();if(overview)renderOverview()}
+function open(id){stopDrive();const first=!S.vis.length;overview=false;const moved=S.cur!==id;S.cur=id;if(!S.vis.includes(id))S.vis.push(id);
+Object.values(nodeEls).forEach(e=>e.classList.remove('open'));nodeEls[id].classList.add('open');
+panelOn=true;panel.classList.add('on');render();pc.parentElement.scrollTop=0;placePin(true);setCam();hintOff();
+$('next0').textContent='Volgende stop →';try{if(location.hash!=='#'+id)location.hash=id}catch(e){}}
+function openSum(){stopDrive();overview=true;panelOn=true;panel.classList.add('on');Object.values(nodeEls).forEach(e=>e.classList.remove('open'));renderOverview();setCam();hintOff()}
+function close(){stopDrive();panelOn=false;overview=false;panel.classList.remove('on');Object.values(nodeEls).forEach(e=>e.classList.remove('open','fan'));setCam();try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function hintOff(){$('hint').style.opacity=0;$('hint').style.pointerEvents='none'}
+/* ---------- the cartoon car that drives to the next stop ---------- */
+const CARSVG=`<svg viewBox="0 0 84 64" width="100" height="76" aria-hidden="true">
+<ellipse cx="42" cy="60.5" rx="35" ry="3.4" fill="rgba(0,0,0,.25)"/>
+<g class="lug">
+<path d="M14 23V5" stroke="#3b2a24" stroke-width="1.6" stroke-linecap="round"/><path d="M14 5.5c-4 -1.5 -7 1.5 -11 0v6.5c4 1.5 7 -1.5 11 0z" fill="#d1303a" stroke="#7d1f15" stroke-width=".8"/><path d="M7.4 5.3v6.7M3 8.7h11" stroke="#fff" stroke-width="2"/><path d="M7.4 5.3v6.7M3 8.7h11" stroke="#1d4fa8" stroke-width=".9"/>
+<rect x="17" y="10.5" width="23" height="12.5" rx="3" fill="#f08a5d" stroke="#8a3d1c" stroke-width="1.5"/><path d="M24 10.5v12.5M33 10.5v12.5" stroke="#8a3d1c" stroke-width="1.6"/><path d="M24.5 10.5V7.4h8v3.1" fill="none" stroke="#5a2a14" stroke-width="1.7" stroke-linecap="round"/><circle cx="20" cy="16.5" r=".9" fill="#ffd45a"/>
+<rect x="20" y="3.4" width="16" height="8" rx="4" fill="#9b8cf0" stroke="#5a4cb8" stroke-width="1.5"/><path d="M28 3.4v8M23 3.8v7M33 3.8v7" stroke="#5a4cb8" stroke-width="1.1"/>
+<rect x="42" y="12.5" width="17" height="10.5" rx="3" fill="#4fb6c3" stroke="#1f6f7a" stroke-width="1.5"/><path d="M50.5 12.5v10.5" stroke="#1f6f7a" stroke-width="1.6"/><path d="M46 12.5v-2.4h9v2.4" fill="none" stroke="#14525a" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="61" y="11" width="10" height="12" rx="3.4" fill="#ffd45a" stroke="#a8861c" stroke-width="1.5"/><rect x="63" y="16.4" width="6" height="4.6" rx="1.6" fill="#f0b82a" stroke="#a8861c" stroke-width=".9"/><path d="M62.5 11v-3.2M69.5 11v-3.2" stroke="#a8861c" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M12 22.6h62" stroke="#3b2a24" stroke-width="3" stroke-linecap="round"/><path d="M16 23c22 -3.4 40 -3.4 54 0" fill="none" stroke="#e8d3a8" stroke-width="1.1" stroke-dasharray="2.4 2"/>
+</g>
+<path d="M6 47c0-6 2-9.4 7-10.6l9-2.4c4-6 8-9 14-9h16c6 0 9.4 3 12.4 8.2l9.6 2.8c5 1.2 6.6 4.4 6.6 10.2v4.6c0 2-1.2 3.2-3.2 3.2H9.2C7.2 54 6 52.8 6 50.8z" fill="#e0402f" stroke="#7d1f15" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M10 42c4-4 10-3.4 16-5.6" fill="none" stroke="#ff8e7f" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+<path d="M26 36c3-6.4 6.4-8.4 11-8.4h12c4.6 0 7 2.4 9.4 8.4z" fill="#c9edf8" stroke="#7d1f15" stroke-width="1.8" stroke-linejoin="round"/><path d="M45.6 28.4v7.6" stroke="#7d1f15" stroke-width="1.5"/>
+<g><circle cx="35" cy="32.4" r="3.3" fill="#ffd0a0" stroke="#7a4a2a" stroke-width=".9"/><path d="M31.8 30.6c1-2.2 4.6-2.8 6.4 0" fill="#5a3a22"/><circle cx="34" cy="32.2" r=".6" fill="#222"/><circle cx="36.2" cy="32.2" r=".6" fill="#222"/><path d="M33.8 34c.8.8 1.8.8 2.6 0" fill="none" stroke="#7a2a1a" stroke-width=".7" stroke-linecap="round"/>
+<circle cx="55" cy="32.4" r="3.3" fill="#f2c08a" stroke="#7a4a2a" stroke-width=".9"/><path d="M51.8 31.6c1.6-3 5.2-3 6.4 0z" fill="#e8b830"/><circle cx="54" cy="32.2" r=".6" fill="#222"/><circle cx="56.2" cy="32.2" r=".6" fill="#222"/><path d="M53.8 34c.8.8 1.8.8 2.6 0" fill="none" stroke="#7a2a1a" stroke-width=".7" stroke-linecap="round"/></g>
+<path d="M50.4 38.6h6" stroke="#7d1f15" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="76" cy="42" r="5.4" fill="#fff" stroke="#7d1f15" stroke-width="1.6"/><circle cx="77.6" cy="42.2" r="2.5" fill="#12202b"/><circle cx="78.4" cy="41.2" r=".9" fill="#fff"/><path d="M80 44l6 2.4v-6.6z" fill="#ffe27a" opacity=".55"/>
+<path d="M68.5 48.6q5 4.4 10.6 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><rect x="78" y="49.6" width="5" height="3.4" rx="1.4" fill="#cfd8dc" stroke="#6f8089" stroke-width=".8"/><rect x="4.4" y="41" width="3.4" height="5.2" rx="1.2" fill="#ffb347" stroke="#7d1f15" stroke-width=".9"/>
+<g class="wh" style="transform-origin:22px 54px"><circle cx="22" cy="54" r="8.6" fill="#12202b"/><circle cx="22" cy="54" r="4.2" fill="#e6edf0"/><path d="M22 50v8M18 54h8" stroke="#8b99a0" stroke-width="1.3"/></g>
+<g class="wh" style="transform-origin:64px 54px"><circle cx="64" cy="54" r="8.6" fill="#12202b"/><circle cx="64" cy="54" r="4.2" fill="#e6edf0"/><path d="M64 50v8M60 54h8" stroke="#8b99a0" stroke-width="1.3"/></g></svg>`;
+document.querySelector('.wbg').insertAdjacentHTML('beforeend','<div class="wcar">'+CARSVG+'</div>');
+let driving=null;
+function stopDrive(){if(!driving)return;cancelAnimationFrame(driving.raf);driving.car.remove();driving.tr.remove();driving=null;const p=$('pin');if(p)p.style.visibility=''}
+/* the car starts at once, while the panel for the next stop is already opening */
+function startCar(fromId,toId){const a=byId(fromId),b=byId(toId);
+if(!a||!b||a===b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,svg=stage.querySelector('svg'),NS='http://www.w3.org/2000/svg';
+const tr=document.createElementNS(NS,'path');tr.setAttribute('d',`M${a.x} ${a.y} Q${mx-dy/l*30} ${my+dx/l*30} ${b.x} ${b.y}`);
+tr.setAttribute('fill','none');tr.setAttribute('stroke','#ffd45a');tr.setAttribute('stroke-width','5');tr.setAttribute('stroke-linecap','round');svg.appendChild(tr);
+const len=tr.getTotalLength();tr.style.strokeDasharray=len;tr.style.strokeDashoffset=len;
+const car=document.createElement('div');car.id='car';car.innerHTML=CARSVG;stage.appendChild(car);
+$('pin').style.visibility='hidden';
+const dur=Math.min(2600,1000+len*3.4),t0=performance.now();let lastPuff=0;driving={car,tr,raf:0,a,b};setCam();
+const step=t=>{if(!driving||driving.car!==car)return;const p=Math.min(1,(t-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,s=e*len,pt=tr.getPointAtLength(s),p2=tr.getPointAtLength(Math.min(len,s+2)),p1=tr.getPointAtLength(Math.max(0,s-2));
+let ang=Math.atan2(p2.y-p1.y,p2.x-p1.x)*180/Math.PI,flip=1;if(Math.abs(ang)>90){flip=-1;ang+=180}
+car.style.left=pt.x*base+'px';car.style.top=pt.y*base+'px';car.style.transform=`translate(-50%,-72%) rotate(${ang}deg) scaleX(${flip}) translateY(${Math.sin(p*80)*1.6}px)`;
+tr.style.strokeDashoffset=len*(1-e);
+if(t-lastPuff>100&&p<1){lastPuff=t;const c=document.createElementNS(NS,'circle');c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('r',4.5);c.setAttribute('fill','#fff');c.style.transformBox='fill-box';c.style.transformOrigin='center';svg.appendChild(c);
+try{c.animate([{opacity:.6,transform:'scale(.6)'},{opacity:0,transform:'scale(2.8)'}],{duration:800,easing:'ease-out'}).onfinish=()=>c.remove()}catch(_){c.remove()}}
+if(p<1){driving.raf=requestAnimationFrame(step);return}
+driving=null;$('pin').style.visibility='';placePin(true);setCam();
+try{car.animate([{opacity:1},{opacity:0}],{duration:500,delay:250,fill:'forwards'}).onfinish=()=>car.remove();tr.animate([{opacity:1},{opacity:0}],{duration:600,delay:300,fill:'forwards'}).onfinish=()=>tr.remove()}catch(_){car.remove();tr.remove()}};
+driving.raf=requestAnimationFrame(step)}
+function goNext(){const id=nextId();if(!id){openSum();return}const from=S.cur;open(id);if(from)startCar(from,id)}
+
+pc.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;S[k]=t.type==='checkbox'?t.checked:t.type==='radio'?t.value:Math.max(0,+t.value||0);upd()});
+pc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.vote){toggleVote(b.dataset.vote);return}
+if(b.dataset.stay){S.stay1=b.dataset.stay;S.c1=STAY1[S.stay1].c;render();upd();return}
+if(b.dataset.act)toggleAct(b.dataset.act);else if(b.hasAttribute('data-next'))goNext();else if(b.hasAttribute('data-sum'))openSum();else if(b.hasAttribute('data-final'))openFinal();else if(b.hasAttribute('data-close'))close();
+else if(b.dataset.n){S.n=Math.max(2,Math.min(20,S.n+ +b.dataset.n));renderOverview();upd()}
+else if(b.hasAttribute('data-reset')){S={...D,vis:[],acts:[]};applyWeek(S.week);S.wset=false;close();openWelcome()}});
+$('wkb').onclick=openWelcome;$('x').onclick=close;$('bank').onclick=openSum;$('sum').onclick=openSum;
+$('next0').onclick=()=>{if(S.vis.length)goNext();else open('vigra')};
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(byId(h)){if(S.cur!==h||!panelOn)open(h)}else if(!h&&panelOn)close()});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,100)});
+
+buildNodes();layout();upd();initVotes();
+if(S.vis.length){$('next0').textContent='Volgende stop →';hintOff()}
+/* the little plane that flies in */
+function initPlane(){const pl=document.createElement('div');pl.style.cssText='position:absolute;z-index:45;pointer-events:none;width:70px;height:36px';pl.innerHTML=`<svg viewBox="0 0 70 36"><path d="M2 20 Q26 6 62 20 Q30 30 2 20Z" fill="#fff"/><path d="M10 19 L2 2 L12 2 L24 18Z" fill="#00a1de"/><path d="M34 24 L50 36 L58 36 L48 22Z" fill="#00a1de"/><circle cx="56" cy="19" r="2.4" fill="#00a1de"/></svg>`;stage.appendChild(pl);
+const v0=byId('vigra');pl.style.left=v0.x*base-35+'px';pl.style.top=v0.y*base-80+'px';
+try{pl.animate([{transform:`translate(${-v0.x*base-120}px,40px) rotate(-6deg)`,opacity:1},{transform:'translate(0,0)',opacity:1,offset:.85},{transform:'translate(60px,-30px)',opacity:0}],{duration:3200,easing:'ease-out'}).onfinish=()=>pl.remove()}catch(e){pl.remove()}}
+initPlane();
+if(!S.wset)openWelcome();
+{const h=location.hash.slice(1);if(byId(h))open(h)}
+}
+</script></body></html>
