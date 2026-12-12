@@ -157,7 +157,7 @@ input[type=number]{width:110px;font-size:16px;padding:8px 10px;border:1px solid 
 @keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(25deg)}3%{opacity:1}12%{opacity:0;transform:translate(-260px,120px) rotate(25deg)}100%{opacity:0}}
 .wi h1{text-shadow:0 4px 30px rgba(20,255,170,.35)}.wi h1 em{font-style:normal;background:linear-gradient(90deg,#7dffc4,#5bd6ff 55%,#b59bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wi p.lead{font-size:18px;color:#e3f1ff}
-#welcome[hidden]{display:none}
+#welcome[hidden]{display:none}.wnm{display:block;max-width:420px;margin:16px 0 0}.wnm>span{display:block;font-weight:800;margin-bottom:6px}.wnm small{font-weight:500;opacity:.8;margin-left:6px}.wnm input{width:100%;min-height:48px;border-radius:14px;border:3px solid rgba(255,255,255,.4);background:rgba(6,20,40,.7);color:#fff;font-size:18px;padding:0 14px}.wnm input:focus{outline:none;border-color:#ffd45a}.wnm em{display:block;margin-top:6px;color:#ffd45a;font-style:normal;font-weight:700}.wnm em[hidden]{display:none}
 .wi{margin:auto;padding:28px 16px;width:min(1000px,100%)}
 .wi h1{font-size:clamp(34px,6vw,64px);margin:4px 0 8px}
 .wi p{max-width:60ch;color:#cfe4ec}
@@ -457,11 +457,18 @@ function planner(){const u=usedDays(),c=capDays(),over=u>c;const sel=ACT.filter(
 return `<h3 style="margin-top:18px">Past het in de dagen?</h3><div class="box" style="${over?'border-color:#e0402f':''}"><div class="big2" style="color:${over?'#e0402f':'inherit'}">${u.toLocaleString('nl-NL')} van ${c.toLocaleString('nl-NL')} dagen</div><p class="mute" style="margin:4px 0 0">${over?'Te veel voor de beschikbare dagen: haal een activiteit weg. ':'Zo veel dagen kosten je gekozen activiteiten, reistijd meegerekend. '}Reken: aankomst rond 23:00, vertrek op de laatste dag, en een halve dag voor de verhuizing van Ålesund naar de berghut.</p>${sel.length?`<ul class="mute" style="margin:8px 0 0;padding-left:18px">${sel.map(a=>`<li>${a.n}: ${a.tm}</li>`).join('')}</ul>`:''}</div>`}
 function topVotes(){const l=ACT.concat(N.flatMap(n=>n.kids.filter(k=>k.p===undefined).map(k=>({...k,node:n.id})))).map(a=>({a,v:vc(a.id)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,5);
 return `<h3 style="margin-top:18px">Favorieten van de groep</h3>${l.length?`<div class="acts">${l.map(x=>`<div class="ac" style="grid-template-columns:56px 1fr auto"><span class="im">${scene(x.a.img)}</span><span><b>${x.a.n}</b><small>${byId(x.a.node).t}</small></span><span class="pr">♥ ${x.v}</span></div>`).join('')}</div>`:'<p class="mute">Nog geen stemmen. Geef een hartje bij de activiteiten die je wilt doen.</p>'}`}
+let admOut='';
+function admBox(){if(!(window.SB&&!window.claude))return '';return `<details class="adm"${admOut?' open':''} style="margin-top:16px"><summary class="mute">Beheer: wie heeft gestemd (alleen voor de maker)</summary><div class="row" style="margin-top:8px"><input id="admcode" type="password" placeholder="Beheercode" autocomplete="off" style="flex:1;min-height:44px;border-radius:10px;border:2px solid #c9d5dc;padding:0 10px"><button class="ln" data-adm>Toon</button></div><div id="admout">${admOut}</div></details>`}
+async function loadAdm(){const code=($('admcode')||{}).value||'',out=$('admout');if(!out)return;if(!vdb||!vdb.rpc){admOut='<p class="mute">Nog geen verbinding met de database.</p>';out.innerHTML=admOut;return}
+try{const rows=await vdb.rpc('voter_overview',{p_code:code});const pool={sp:STAY1.p.n,sh:STAY1.h.n};ACT.concat(N.flatMap(x=>x.kids)).forEach(k=>{if(k.id&&k.n)pool[k.id]=k.n});
+const wk=k=>WEEKS[k]?WEEKS[k].d.replace('vr ','').replace('vr ',''):'nog niet gekozen';
+admOut=rows.length?`<p class="mute" style="margin:10px 0 4px">${rows.length} ${rows.length===1?'persoon':'personen'} gestemd</p>`+rows.map(r=>`<div style="padding:8px 0;border-top:1px solid #e3e9ed"><b>${escA(r.name||'(geen naam)')}</b> · week: ${escA(wk(r.week))}<br><small>${(r.up||[]).length?(r.up||[]).map(i=>escA(pool[i]||i)).join(', '):'nog geen hartjes'}</small></div>`).join(''):'<p class="mute">Nog niemand heeft gestemd.</p>'}catch(e){admOut='<p class="mute">Dat lukte niet: controleer de beheercode.</p>'}
+out.innerHTML=admOut}
 function renderOverview(){const a=costs(),f=costs(true),n=S.n,tot=sum(a),totF=sum(f),mx=Math.max(...CATS.map(c=>f[c.k]/n),1);
 const left=ORDER.filter(id=>!S.vis.includes(id)&&['vigra','alesund','cabin'].includes(id)).map(id=>byId(id).t);
 pc.innerHTML=`<div class="hero">${scene('land')}<h2>De rekensom</h2></div><div class="pb"><div class="kick">Zo staat het er nu voor</div><div class="big2">${eur(tot/n)} p.p.</div><p class="mute">Groep van ${n}: ${eur(tot)}. Als je alles bezoekt en aanvinkt kom je op ca. <b>${eur(totF/n)}</b> p.p. (${eur(totF)}).${left.length?` Nog niet bezocht: ${left.join(', ')}.`:''}</p>
 <div class="bars">${CATS.map(c=>`<div><span>${c.n}</span><i><u style="width:${f[c.k]/n/mx*100}%;background:${c.c}"></u><s style="width:${a[c.k]/n/mx*100}%;background:${c.c}"></s></i><b>${eur(a[c.k]/n)}</b></div>`).join('')}</div>
-${planner()}${topVotes()}<div class="row" style="margin-top:16px"><span>Aantal mensen</span><span class="stepper"><button data-n="-1" aria-label="Eén persoon minder">−</button><span>${n}</span><button data-n="1" aria-label="Eén persoon meer">+</button></span></div>
+${planner()}${topVotes()}${admBox()}<div class="row" style="margin-top:16px"><span>Aantal mensen</span><span class="stepper"><button data-n="-1" aria-label="Eén persoon minder">−</button><span>${n}</span><button data-n="1" aria-label="Eén persoon meer">+</button></span></div>
 <div class="row" style="margin-top:16px"><button class="go" data-final>Eindoverzicht en boeken →</button><button class="ln ghost" data-close>Terug naar de kaart</button><button class="ln ghost" data-reset>Opnieuw beginnen</button></div><details style="margin-top:18px"><summary class="mute">Foto-credits</summary><p class="mute">Airbnb-foto's: de verhuurders van de drie woningen. Overige foto's via Wikimedia Commons:</p><ul class="mute">${cred}</ul></details></div>`}
 const V={fl:()=>eur(S.fl+(S.bag?70:0)),c1s:()=>`${W().st.alesund.n} nachten = ${eur(S.c1*W().st.alesund.n)} · ${eur(S.c1*W().st.alesund.n/S.n)} p.p.`,c2s:()=>`${W().st.cabin.n} nachten = ${eur(S.c2*W().st.cabin.n)} · ${eur(S.c2*W().st.cabin.n/S.n)} p.p.`,f1:()=>eur(S.f1)+' / dag',f2:()=>eur(S.f2)+' / dag',dn:()=>S.dn+'×',
 carA:()=>eur(CARS[0].day*7/S.n)+' p.p. huur',carB:()=>eur(CARS[1].day*7/S.n)+' p.p. huur',carC:()=>eur(CARS[2].day*7/S.n)+' p.p. huur',fuelTot:()=>eur(fuel().tot)+' totaal · '+eur(fuel().tot/S.n)+' p.p.',fuelTxt:()=>{const f=fuel();return `${Math.round(f.km)} km rijden (${BASEKM} km basis + ${Math.round(f.actKm)} km voor je gekozen activiteiten) = ca. ${Math.round(f.L)} liter diesel = ${eur(f.fuelE)}; veerboot ${eur(f.ferryE)}; tol ${eur(f.toll)}.`}};
@@ -472,7 +479,8 @@ N.forEach(n=>nodeEls[n.id].classList.toggle('seen',S.vis.includes(n.id)));
 LEGS.forEach(([ai,bi],i)=>{const e=$('sg'+i);if(e){const ok=S.vis.includes(ai)&&S.vis.includes(bi);e.setAttribute('stroke',ok?'#ffd45a':(i>=ORDER.length-1?'#ffb347':'#fff'));e.setAttribute('stroke-dasharray',ok?'none':'2 9');e.setAttribute('stroke-width',ok?'4':'3')}});
 paintVotes();bank();$('wkb').textContent='📅 '+W().d;const ts=document.querySelector('#title span');if(ts)ts.textContent=W().d.replace('vr ','')+' · 10 vrienden · Sunnmøre';save()}
 /* ---------- votes: shared through the artifact database when available ---------- */
-let vstate='pending',vdis=false,writeFail=false;let vdb=null,myId=null,shared=false,others={},mine=new Set(),wOthers={A:0,B:0,C:0},myWeek=null;
+let vstate='pending',vdis=false,writeFail=false,myName='',nameT=null;try{myName=(localStorage.getItem('no27name')||'').trim()}catch(e){}
+const escA=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');let vdb=null,myId=null,shared=false,others={},mine=new Set(),wOthers={A:0,B:0,C:0},myWeek=null;
 try{myWeek=localStorage.getItem('no27week')||null}catch(e){}
 try{mine=new Set(JSON.parse(localStorage.getItem('no27votes')||'[]'))}catch(e){}
 const vc=id=>(others[id]||0)+(mine.has(id)?1:0);
@@ -481,7 +489,8 @@ const vw=$('vwarn');if(vw){const show=vstate==='off'&&!vdis;vw.hidden=!show;docu
 const nt=$('vnote');if(nt)nt.textContent=shared?'Stemmen worden gedeeld met iedereen die de kaart opent.':'Je stemmen blijven nu alleen op dit apparaat.'}
 let wt;function pushVotes(){try{localStorage.setItem('no27votes',JSON.stringify([...mine]));if(myWeek)localStorage.setItem('no27week',myWeek)}catch(e){}
 if(!vdb||!myId)return;clearTimeout(wt);wt=setTimeout(()=>{vdb.doc('votes/'+myId).set({up:[...mine],week:myWeek||'',t:Date.now()}).then(()=>{writeFail=false;shared=true;vstate='ok';paintVotes()}).catch(()=>{writeFail=true;shared=false;vstate='off';paintVotes()})},500)}
-function toggleVote(id){if(mine.has(id))mine.delete(id);else mine.add(id);paintVotes();pushVotes();if(overview)renderOverview()}
+function pushName(){clearTimeout(nameT);nameT=setTimeout(()=>{if(vdb&&vdb.name&&myId&&myName)vdb.name(myName).catch(()=>{})},600)}
+function toggleVote(id){if(!myName){openWelcome();return}if(mine.has(id))mine.delete(id);else mine.add(id);paintVotes();pushVotes();if(overview)renderOverview()}
 const onVotes=snap=>{const o={},wo={A:0,B:0,C:0};let m=null,mw=null;snap.docs.forEach(x=>{const dd=x.data()||{},up=Array.isArray(dd.up)?dd.up:[];if(x.id===myId){m=up;mw=dd.week;return}if(WEEKS[dd.week])wo[dd.week]++;up.forEach(id=>{if(typeof id==='string')o[id]=(o[id]||0)+1})});wOthers=wo;if(!wt&&WEEKS[mw]&&!myWeek)myWeek=mw;
 others=o;if(m&&!wt)mine=new Set(m.filter(x=>typeof x==='string'));shared=!writeFail;vstate=shared?'ok':'off';paintVotes();if(overview)renderOverview();if(welOn)renderWelcome()};
 /* Supabase (used when the page is hosted outside Claude and config.js defines window.SB = {url, key}).
@@ -494,9 +503,11 @@ async function auth(){if(ses&&ses.at&&ses.exp>Date.now())return ses;
 if(ses&&ses.rt){const r=await fetch(url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:H(),body:JSON.stringify({refresh_token:ses.rt})});if(r.ok){store(await r.json());return ses}}
 const r=await fetch(url+'/auth/v1/signup',{method:'POST',headers:H(),body:'{}'});if(!r.ok)throw new Error('auth '+r.status);store(await r.json());return ses}
 const a=await auth();myId=String(a.id);
-vdb={doc:()=>({set:async o=>{const s=await auth();const r=await fetch(url+'/rest/v1/votes?on_conflict=user_id',{method:'POST',headers:H(s.at,{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({user_id:s.id,up:o.up,week:o.week||'',updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('write '+r.status)}})};
+vdb={name:async n=>{const s=await auth();const r=await fetch(url+'/rest/v1/voters?on_conflict=user_id',{method:'POST',headers:H(s.at,{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({user_id:s.id,name:n,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('name '+r.status)},
+rpc:async(fn,args)=>{const s=await auth();const r=await fetch(url+'/rest/v1/rpc/'+fn,{method:'POST',headers:H(s.at),body:JSON.stringify(args)});if(!r.ok)throw new Error('rpc '+r.status);return r.json()},
+doc:()=>({set:async o=>{const s=await auth();const r=await fetch(url+'/rest/v1/votes?on_conflict=user_id',{method:'POST',headers:H(s.at,{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({user_id:s.id,up:o.up,week:o.week||'',updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('write '+r.status)}})};
 const pull=async()=>{try{const s=await auth();const r=await fetch(url+'/rest/v1/votes?select=user_id,up,week',{headers:H(s.at)});if(!r.ok)throw new Error('read '+r.status);const rows=await r.json();onVotes({docs:rows.map(x=>({id:String(x.user_id),data:()=>x}))})}catch(e){shared=false;vstate='off';paintVotes()}};
-await pull();setInterval(()=>{if(!document.hidden)pull()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
+if(myName)pushName();await pull();setInterval(()=>{if(!document.hidden)pull()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
 async function initVotes(){setTimeout(()=>{if(vstate==='pending'){vstate='off';paintVotes()}},8000);try{
 if(!window.claude||!claude.use){if(window.SB&&window.SB.url&&window.SB.key){const t=$('vwtxt');if(t)t.textContent='Ze blijven alleen op dit apparaat, dus de rest van de groep ziet ze niet. Probeer de pagina te herladen.';await initSB();return}vstate='off';paintVotes();return}
 const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u){vstate='off';paintVotes();return}myId=String(await u.id());vdb=d;try{if(await u.can('data.write')===false){writeFail=true}}catch(e){}
@@ -531,14 +542,18 @@ fin.addEventListener('click',e=>{if(e.target.closest('[data-fback]')){fin.hidden
 let welOn=false;const wel=$('welcome');
 const wv=w=>(wOthers[w]||0)+(myWeek===w?1:0);
 function renderWelcome(){const best=Math.max(...Object.keys(WEEKS).map(wv)),minFl=Math.min(...Object.values(WEEKS).map(w=>w.fl));
-$('wcont').innerHTML=`<div class="wi"><div class="kick" style="color:#7dffc4">Noorwegen 2027 · Sunnmøre · 10 vrienden</div><h1>Wanneer gaan <em>we?</em></h1><p class="lead">Fjorden, besneeuwde bergen en lange lichte avonden. Stem op een week: de prijzen voor vlucht en huisjes zijn echt opgezocht (12 dec 2026) en het budget past zich aan.</p><div class="chips"><span>✈ 7 dagen</span><span>🏠 3 nachten Ålesund</span><span>⛰ 4 nachten in de berg</span><span>👥 10 vrienden</span></div>
+$('wcont').innerHTML=`<div class="wi"><div class="kick" style="color:#7dffc4">Noorwegen 2027 · Sunnmøre · 10 vrienden</div><h1>Wanneer gaan <em>we?</em></h1><p class="lead">Fjorden, besneeuwde bergen en lange lichte avonden. Stem op een week: de prijzen voor vlucht en huisjes zijn echt opgezocht (12 dec 2026) en het budget past zich aan.</p>
+<label class="wnm"><span>Hoe heet je? <small>Je naam is alleen zichtbaar voor de maker</small></span><input id="wname" type="text" maxlength="40" autocomplete="given-name" placeholder="Je voornaam" value="${escA(myName)}"><em id="wnerr" hidden>Vul eerst je naam in, zodat je stemmen bij jou horen.</em></label>
+<div class="chips"><span>✈ 7 dagen</span><span>🏠 3 nachten Ålesund</span><span>⛰ 4 nachten in de berg</span><span>👥 10 vrienden</span></div>
 <div class="wks">${Object.entries(WEEKS).map(([k,w])=>{const n=wv(k),tot=STAY1[S.stay1].tot+w.tot2;return `<button class="wk" data-w="${k}" aria-pressed="${myWeek===k||(!myWeek&&S.week===k&&S.wset)}"><span class="wd">${w.d}</span><b>${w.n}</b><span class="wbs">${best>0&&n===best?'<span class="wf">Favoriet van de groep</span>':''}${w.fl===minFl?'<span class="wf" style="background:#7dffc4">Goedkoopste vlucht</span>':''}</span><span class="wvt">♥ ${n} ${n===1?'stem':'stemmen'}</span><span class="wl">Vlucht (KLM): ${eur(w.fl)} p.p.<br>Huisjes: ${eur(tot)} totaal, ${eur(tot/S.n)} p.p.</span><small>Drie nachten in Ålesund (${w.st.alesund.t}), vier nachten in de berghut (${w.st.cabin.t}).</small></button>`}).join('')}</div>
 <div class="row" style="justify-content:center;margin-top:18px"><button class="go" data-wgo>Naar de kaart →</button></div>
 <p class="mute" style="color:#b9cfdb;text-align:center;margin:14px auto 0">${shared?'Stemmen worden gedeeld met iedereen die dit opent.':'Je stem blijft nu alleen op dit apparaat.'} Je kunt later wisselen met de knop rechtsboven.</p></div>`}
 function openWelcome(){welOn=true;wel.hidden=false;renderWelcome()}
 function applyWeek(w){stopDrive();S.week=w;S.wset=true;const W0=WEEKS[w];S.fl=W0.fl;S.c1=STAY1[S.stay1].c;S.c2=W0.c2;S.vis=[];S.cur='';panelOn=false;overview=false;panel.classList.remove('on');buildNodes();layout();initPlane();upd()}
-wel.addEventListener('click',e=>{const c=e.target.closest('[data-w]');if(c){myWeek=c.dataset.w;pushVotes();applyWeek(myWeek);renderWelcome();return}
-if(e.target.closest('[data-wgo]')){if(!S.wset)applyWeek(S.week);welOn=false;wel.hidden=true;setCam()}});
+const needName=()=>{if(myName.length>=2)return false;const i=$('wname'),er=$('wnerr');if(er)er.hidden=false;if(i)i.focus();return true};
+wel.addEventListener('input',e=>{if(e.target.id!=='wname')return;myName=e.target.value.trim().slice(0,40);try{localStorage.setItem('no27name',myName)}catch(x){}const er=$('wnerr');if(er&&myName.length>=2)er.hidden=true;pushName()});
+wel.addEventListener('click',e=>{const c=e.target.closest('[data-w]');if(c){if(needName())return;myWeek=c.dataset.w;pushVotes();applyWeek(myWeek);renderWelcome();return}
+if(e.target.closest('[data-wgo]')){if(needName())return;if(!S.wset)applyWeek(S.week);welOn=false;wel.hidden=true;setCam()}});
 function toggleAct(id){S.acts=S.acts.includes(id)?S.acts.filter(x=>x!==id):[...S.acts,id];upd();if(overview)renderOverview()}
 function open(id){stopDrive();const first=!S.vis.length;overview=false;const moved=S.cur!==id;S.cur=id;if(!S.vis.includes(id))S.vis.push(id);
 Object.values(nodeEls).forEach(e=>e.classList.remove('open'));nodeEls[id].classList.add('open');
@@ -595,6 +610,7 @@ function goNext(){const id=nextId();if(!id){openSum();return}const from=S.cur;op
 
 pc.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;S[k]=t.type==='checkbox'?t.checked:t.type==='radio'?t.value:Math.max(0,+t.value||0);upd()});
 pc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.hasAttribute('data-adm')){loadAdm();return}
 if(b.dataset.vote){toggleVote(b.dataset.vote);return}
 if(b.dataset.stay){S.stay1=b.dataset.stay;S.c1=STAY1[S.stay1].c;render();upd();return}
 if(b.dataset.act)toggleAct(b.dataset.act);else if(b.hasAttribute('data-next'))goNext();else if(b.hasAttribute('data-sum'))openSum();else if(b.hasAttribute('data-final'))openFinal();else if(b.hasAttribute('data-close'))close();
@@ -613,7 +629,7 @@ function initPlane(){const pl=document.createElement('div');pl.style.cssText='po
 const v0=byId('vigra');pl.style.left=v0.x*base-35+'px';pl.style.top=v0.y*base-80+'px';
 try{pl.animate([{transform:`translate(${-v0.x*base-120}px,40px) rotate(-6deg)`,opacity:1},{transform:'translate(0,0)',opacity:1,offset:.85},{transform:'translate(60px,-30px)',opacity:0}],{duration:3200,easing:'ease-out'}).onfinish=()=>pl.remove()}catch(e){pl.remove()}}
 initPlane();
-if(!S.wset)openWelcome();
+if(!S.wset||!myName)openWelcome();
 {const h=location.hash.slice(1);if(byId(h))open(h)}
 }
 </script></body></html>
