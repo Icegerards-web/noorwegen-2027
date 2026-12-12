@@ -199,6 +199,7 @@ input[type=number]{width:110px;font-size:16px;padding:8px 10px;border:1px solid 
 .dhint{display:flex;gap:8px;align-items:center;background:#e8f1f5;border-radius:12px;padding:8px 12px;margin:8px 0 0;font-size:14px;font-weight:700;color:#12202b}.ac .more{display:inline-block;margin-top:6px;padding:6px 12px;border:2px solid #1f5a8c;border-radius:999px;background:#fff;font:inherit;font-size:13px;font-weight:800;color:#1f5a8c;cursor:pointer;min-height:34px}.ac .more:hover{background:#1f5a8c;color:#fff}
 .idy{margin-top:12px;border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 12px 8px;background:rgba(6,20,40,.4)}.idy h4{margin:6px 0 2px;font-size:18px}.idy h4 span{font-weight:600;color:#9fd4ff;font-size:15px}
 .itr{display:grid;grid-template-columns:104px 1fr;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12);font-size:15px;line-height:1.35}.itr .tm{font-weight:800;color:#ffd45a;font-size:14px}.itr.dr{color:#9fd4ff}.itr.il,.itr.st,.itr.tr{color:#d6e4ee}.itr small{color:#b9cfdb}
+.adm .admr{padding:8px 0;border-top:1px solid #e3e9ed}.adm .admt{display:flex;gap:8px;align-items:flex-start}.adm .admn{flex:1;min-width:0;overflow-wrap:anywhere}.adm .admx{min-height:40px;border-radius:10px;border:2px solid #c0392b;background:#fff;color:#c0392b;font-weight:800;padding:0 12px;cursor:pointer;flex:none}.adm .admx:disabled{opacity:.5}.adm .admc{margin-top:8px;padding:10px;border-radius:10px;background:#fdecea;border:1px solid #f1b9b2}.adm .admmsg{margin:10px 0 0;font-weight:700}
 .itl{background:none;border:0;padding:0;font:inherit;font-weight:800;color:#fff;text-decoration:underline;cursor:pointer;text-align:left}
 @media(max-width:520px){.itr{grid-template-columns:84px 1fr}}
 #ideas{position:absolute;inset:0;z-index:100;overflow-y:auto;background:#050d1c;color:#fff;display:flex}#ideas[hidden]{display:none}#ideab[hidden]{display:none}
@@ -562,15 +563,28 @@ const row=(t,x,y,bold)=>`<tr${bold?' style="font-weight:800;border-top:2px solid
 return `<h3 style="margin-top:18px">Hoe slapen we? Vergelijk</h3><div class="row" style="gap:8px"><button data-m7="0" ${sel(!S.m7)} aria-pressed="${!S.m7}">Verdeeld<br><small>3 nachten Ålesund + 4 in de berg</small></button><button data-m7="1" ${sel(S.m7)} aria-pressed="${S.m7}">7 nachten berghut<br><small>alles in Fjellsætra</small></button></div>
 <div class="box" style="margin-top:10px"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr class="mute"><th style="text-align:left">Per persoon</th><th style="text-align:right">Verdeeld</th><th style="text-align:right">7 in berg</th><th style="text-align:right">Verschil</th></tr>${row('Slapen',a.lod,b.lod)}${row('Auto, brandstof, veer',a.car,b.car)}${row('Eten',a.food,b.food)}${row('Vlucht en activiteiten',a.rest,b.rest)}${row('Totaal',a.tot,b.tot,true)}</table>
 <p class="mute" style="margin:8px 0 0">${d<0?`Zeven nachten in de berghut is ${eur(-d)} p.p. goedkoper`:d>0?`Zeven nachten in de berghut is ${eur(d)} p.p. duurder`:'Geen prijsverschil'} (met jouw gekozen activiteiten, alle stops meegerekend). Berghut: ${eur(W().c27*7)} voor 7 nachten (Airbnb, gecheckt 12 dec 2026) tegen ${eur(W().tot2)} voor 4 nachten plus Ålesund (${eur(STAY1[S.stay1].tot)} voor 3 nachten). Let op: dan slaap je niet in de stad en zijn uitstapjes naar Ålesund een rit van ca. 1u08 enkele reis; Geiranger ligt juist dichterbij. Bij de verdeelde variant verhuis je op dag 4.</p></div>`}
-let admOut='';
-function admBox(){if(!(window.SB&&!window.claude))return '';return `<details class="adm"${admOut?' open':''} style="margin-top:16px"><summary class="mute">Beheer: wie heeft gestemd (alleen voor de maker)</summary><div class="row" style="margin-top:8px"><input id="admcode" type="password" placeholder="Beheercode" autocomplete="off" style="flex:1;min-height:44px;border-radius:10px;border:2px solid #c9d5dc;padding:0 10px"><button class="ln" data-adm>Toon</button></div><div id="admout">${admOut}</div></details>`}
-async function loadAdm(){const code=($('admcode')||{}).value||'',out=$('admout');if(!out)return;if(!vdb||!vdb.rpc){admOut='<p class="mute">Nog geen verbinding met de database.</p>';out.innerHTML=admOut;return}
-try{const rows=await vdb.rpc('voter_overview',{p_code:code});const pool={sp:STAY1.p.n,sh:STAY1.h.n};ACT.concat(N.flatMap(x=>x.kids)).forEach(k=>{if(k.id&&k.n)pool[k.id]=k.n});
-const wk=k=>WEEKS[k]?WEEKS[k].d.replace('vr ','').replace('vr ',''):'nog niet gekozen';
-admOut=rows.length?`<p class="mute" style="margin:10px 0 4px">${rows.length} ${rows.length===1?'persoon':'personen'} gestemd</p>`+rows.map(r=>`<div style="padding:8px 0;border-top:1px solid #e3e9ed"><div style="display:flex;gap:8px;align-items:flex-start"><span style="flex:1"><b>${escA(r.name||'(geen naam)')}</b> · week: ${escA(wk(r.week))}<br><small>${(r.up||[]).length?(r.up||[]).map(i=>escA(pool[i]||i)).join(', '):'nog geen hartjes'}</small></span>${r.user_id?`<button class="ln ghost" data-deladm="${escA(r.user_id)}" style="min-height:40px;color:#c0392b;border-color:#c0392b">Verwijder</button>`:''}</div></div>`).join(''):'<p class="mute">Nog niemand heeft gestemd.</p>'}catch(e){admOut='<p class="mute">Dat lukte niet: controleer de beheercode.</p>'}
-try{const ir=await vdb.rpc('ideas_overview',{p_code:code});admOut+=`<p class="mute" style="margin:14px 0 4px"><b>Ideeënbus</b> (${ir.length})</p>`+(ir.length?ir.map(r=>`<div style="padding:8px 0;border-top:1px solid #e3e9ed">${escA(r.text)}<br><small>${escA(r.name||'(geen naam)')} · ♥ ${r.hearts}</small></div>`).join(''):'<p class="mute">Nog geen ideeën.</p>')}catch(e){}
-out.innerHTML=admOut}
-function renderOverview(){const a=costs(),f=costs(true),n=S.n,tot=sum(a),totF=sum(f),mx=Math.max(...CATS.map(c=>f[c.k]/n),1);
+/* Beheer: state lives outside the panel HTML, because the panel is redrawn every time votes sync (every 8 s) */
+let admCode='',admRows=null,admIdeas=[],admErr='',admMsg='',admSure=null,admBusy=false;
+const admWk=k=>WEEKS[k]?WEEKS[k].d.replace('vr ','').replace('vr ',''):'nog niet gekozen';
+function admHtml(){const pool={sp:STAY1.p.n,sh:STAY1.h.n};ACT.concat(N.flatMap(x=>x.kids)).forEach(k=>{if(k.id&&k.n)pool[k.id]=k.n});
+let h=admMsg?`<p class="admmsg">${escA(admMsg)}</p>`:'';
+if(admErr)return h+`<p class="mute">${escA(admErr)}</p>`;
+if(admRows===null)return h;
+h+=admRows.length?`<p class="mute" style="margin:10px 0 4px">${admRows.length} ${admRows.length===1?'persoon':'personen'} gestemd</p>`+admRows.map(r=>`<div class="admr"><div class="admt"><span class="admn"><b>${escA(r.name||'(geen naam)')}</b> · week: ${escA(admWk(r.week))}<br><small>${(r.up||[]).length?(r.up||[]).map(i=>escA(pool[i]||i)).join(', '):'nog geen hartjes'}</small></span>${r.user_id&&admSure!==r.user_id?`<button class="admx" data-deladm="${escA(r.user_id)}">Verwijder</button>`:''}</div>${admSure===r.user_id?`<div class="admc"><b>${escA(r.name||'Deze persoon')} verwijderen?</b> Dit wist de naam, stemmen en ideeën.<div class="row" style="margin-top:6px"><button class="admx" data-delyes="${escA(r.user_id)}"${admBusy?' disabled':''}>${admBusy?'Bezig…':'Ja, wis alles'}</button><button class="ln ghost" data-delno style="min-height:40px">Annuleer</button></div></div>`:''}</div>`).join(''):'<p class="mute">Nog niemand heeft gestemd.</p>';
+h+=`<p class="mute" style="margin:14px 0 4px"><b>Ideeënbus</b> (${admIdeas.length})</p>`+(admIdeas.length?admIdeas.map(r=>`<div class="admr">${escA(r.text)}<br><small>${escA(r.name||'(geen naam)')} · ♥ ${r.hearts}</small></div>`).join(''):'<p class="mute">Nog geen ideeën.</p>');
+return h}
+function paintAdm(){const o=$('admout');if(o)o.innerHTML=admHtml()}
+function admBox(){if(!(window.SB&&!window.claude))return '';return `<details class="adm"${(admRows!==null||admErr||admCode)?' open':''} style="margin-top:16px"><summary class="mute">Beheer: wie heeft gestemd (alleen voor de maker)</summary><div class="row" style="margin-top:8px"><input id="admcode" type="password" placeholder="Beheercode" autocomplete="off" value="${escA(admCode)}" style="flex:1;min-width:0;min-height:44px;border-radius:10px;border:2px solid #c9d5dc;padding:0 10px"><button class="ln" data-adm>Toon</button></div><div id="admout">${admHtml()}</div></details>`}
+const admFail=e=>/40[13]/.test(e&&e.message||'')?'Verkeerde beheercode.':'Dat lukte niet ('+((e&&e.message)||'geen verbinding')+'). Probeer opnieuw.';
+async function loadAdm(keepMsg){if(!keepMsg)admMsg='';if(!vdb||!vdb.rpc){admErr='Nog geen verbinding met de database.';paintAdm();return}
+admErr='';try{admRows=await vdb.rpc('voter_overview',{p_code:admCode})}catch(e){admRows=null;admIdeas=[];admErr=admFail(e);paintAdm();return}
+try{admIdeas=await vdb.rpc('ideas_overview',{p_code:admCode})}catch(e){admIdeas=[]}
+paintAdm()}
+async function delAdm(id){if(admBusy)return;admBusy=true;paintAdm();
+try{await vdb.rpc('delete_voter',{p_code:admCode,p_user:id});admBusy=false;admSure=null;admRows=(admRows||[]).filter(r=>r.user_id!==id);admMsg='Verwijderd.';paintAdm();await loadAdm(true)}
+catch(e){admBusy=false;admSure=null;admMsg=/40[13]/.test(e.message||'')?'Verwijderen mislukt: verkeerde beheercode.':'Verwijderen mislukt ('+(e.message||'geen verbinding')+'). Probeer opnieuw.';paintAdm()}}
+function renderOverview(){const sy=[panel.scrollTop,pc.scrollTop],fo=document.activeElement,ff=fo&&fo.id==='admcode'?fo.selectionStart:-1;renderOverview0();panel.scrollTop=sy[0];pc.scrollTop=sy[1];if(ff>=0){const i=$('admcode');if(i){i.focus();try{i.setSelectionRange(ff,ff)}catch(_){}}}}
+function renderOverview0(){const a=costs(),f=costs(true),n=S.n,tot=sum(a),totF=sum(f),mx=Math.max(...CATS.map(c=>f[c.k]/n),1);
 const left=ORDER.filter(id=>!S.vis.includes(id)&&['vigra','alesund','cabin'].includes(id)).map(id=>byId(id).t);
 pc.innerHTML=`<div class="hero">${scene('land')}<h2>De rekensom</h2></div><div class="pb"><div class="kick">Zo staat het er nu voor</div><div class="big2">${eur(tot/n)} p.p.</div><p class="mute">Groep van ${n}: ${eur(tot)}. Als je alles bezoekt en aanvinkt kom je op ca. <b>${eur(totF/n)}</b> p.p. (${eur(totF)}).${left.length?` Nog niet bezocht: ${left.join(', ')}.`:''}</p>
 <div class="bars">${CATS.map(c=>`<div><span>${c.n}</span><i><u style="width:${f[c.k]/n/mx*100}%;background:${c.c}"></u><s style="width:${a[c.k]/n/mx*100}%;background:${c.c}"></s></i><b>${eur(a[c.k]/n)}</b></div>`).join('')}</div>
@@ -603,7 +617,7 @@ if(a){if(adding&&!S.acts.includes(id))S.acts=[...S.acts,id];else if(!adding)S.ac
 else if(adding){const sk=Object.keys(STAY1).find(k=>STAY1[k].vid===id);if(sk&&S.stay1!==sk){S.stay1=sk;S.c1=STAY1[sk].c;stayChanged=true}}
 paintVotes();pushVotes();if(stayChanged&&panelOn&&!overview)render();upd();if(overview)renderOverview()}
 const onVotes=snap=>{const o={},wo={A:0,B:0,C:0};let m=null,mw=null;snap.docs.forEach(x=>{const dd=x.data()||{},up=Array.isArray(dd.up)?dd.up:[];if(x.id===myId){m=up;mw=dd.week;return}if(WEEKS[dd.week])wo[dd.week]++;up.forEach(id=>{if(typeof id==='string')o[id]=(o[id]||0)+1})});wOthers=wo;if(!wt&&WEEKS[mw]&&!myWeek)myWeek=mw;
-others=o;if(m&&!wt)mine=new Set(m.filter(x=>typeof x==='string'));shared=!writeFail;vstate=shared?'ok':'off';paintVotes();if(overview)renderOverview();if(welOn)renderWelcome()};
+const sig=JSON.stringify([o,wo,m,mw,writeFail]),same=sig===onVotes.sig;onVotes.sig=sig;others=o;if(m&&!wt)mine=new Set(m.filter(x=>typeof x==='string'));shared=!writeFail;vstate=shared?'ok':'off';paintVotes();if(overview&&!same)renderOverview();if(welOn)renderWelcome()};
 /* Supabase (used when the page is hosted outside Claude and config.js defines window.SB = {url, key}).
    Plain REST calls: each browser signs in anonymously (own user id), reads every vote row and writes only its own row (row-level security enforces that). */
 async function initSB(){const url=window.SB.url.replace(/\/$/,''),key=window.SB.key;
@@ -863,15 +877,16 @@ try{car.animate([{opacity:1},{opacity:0}],{duration:500,delay:250,fill:'forwards
 driving.raf=requestAnimationFrame(step)}
 function goNext(){const id=nextId();if(!id){openSum();return}const from=S.cur;open(id);if(from)startCar(from,id)}
 
-pc.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;S[k]=t.type==='checkbox'?t.checked:t.type==='radio'?t.value:Math.max(0,+t.value||0);upd()});
+pc.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='admcode'){admCode=e.target.value;loadAdm()}});
+pc.addEventListener('input',e=>{const t=e.target;if(t.id==='admcode'){admCode=t.value;return}const k=t.dataset.k;if(!k)return;S[k]=t.type==='checkbox'?t.checked:t.type==='radio'?t.value:Math.max(0,+t.value||0);upd()});
 pc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.dataset.m7!==undefined){setMode(b.dataset.m7==='1');return}
 if(b.dataset.nocar!==undefined){setNoCar(b.dataset.nocar==='1');return}
 if(b.dataset.det){openDet(b.dataset.det);return}
-if(b.hasAttribute('data-adm')){loadAdm();return}
-if(b.dataset.deladm){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Zeker weten? Dit wist naam, stemmen en ideeën';b.style.fontWeight='800';return}
-const code=($('admcode')||{}).value||'';b.disabled=true;b.textContent='Bezig…';
-vdb.rpc('delete_voter',{p_code:code,p_user:b.dataset.deladm}).then(()=>loadAdm()).catch(()=>{b.disabled=false;b.dataset.sure='';b.textContent='Mislukt, probeer opnieuw'});return}
+if(b.hasAttribute('data-adm')){admCode=($('admcode')||{}).value||admCode;loadAdm();return}
+if(b.hasAttribute('data-delno')){admSure=null;paintAdm();return}
+if(b.dataset.delyes){delAdm(b.dataset.delyes);return}
+if(b.dataset.deladm){admSure=b.dataset.deladm;admMsg='';paintAdm();return}
 if(b.dataset.vote){toggleVote(b.dataset.vote);return}
 if(b.dataset.stay){S.stay1=b.dataset.stay;S.c1=STAY1[S.stay1].c;render();upd();return}
 if(b.dataset.act)toggleAct(b.dataset.act);else if(b.hasAttribute('data-next'))goNext();else if(b.hasAttribute('data-sum'))openSum();else if(b.hasAttribute('data-final'))openFinal();else if(b.hasAttribute('data-close'))close();
