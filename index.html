@@ -744,14 +744,14 @@ if(/map|karte|flag|logo|coat|diagram|poster|stamp|postcard|panorama pan/i.test(p
 const m=i.extmetadata||{},lic=m.LicenseShortName&&m.LicenseShortName.value;if(!okLic(lic))continue;
 seen.add(pg.title);out.push({src:i.thumburl,cap:plain(m.ObjectName&&m.ObjectName.value)||pg.title.replace('File:','').replace(/\.\w+$/,''),by:plain(m.Artist&&m.Artist.value).slice(0,60)||'onbekend',lic,page:'https://commons.wikimedia.org/wiki/'+encodeURIComponent(pg.title.replace(/ /g,'_')),spec:q===(GQ[k.id]||[])[0]});if(out.length>=6)break}}catch(e){}}
 phCache[k.id]=out;return out}
-function firstPhoto(k){const im=k.img||'';if(im.startsWith('wm:')){const f=im.slice(3),c=CREDWM[f];return{src:imgSrc(im,true),cap:f.replace(/\.\w+$/,''),by:c?c[0]:'',lic:c?c[1]:'',page:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f.replace(/ /g,'_')),spec:true,title:'File:'+f}}
+function firstPhoto(k){const im=k.img||'';if(im.startsWith('wm:')){const f=im.slice(3),c=CREDWM[f];return{src:imgSrc(im,true),cap:f.replace(/\.\w+$/,''),by:c?c[0]:'',lic:c?c[1]:'',page:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f.replace(/ /g,'_')),spec:!['c5','c6','c7','c8','r8'].includes(k.id),title:'File:'+f}}
 return{src:imgSrc(im,true),cap:k.n,by:'',lic:'',page:'',spec:true,title:''}}
 function openDet(id){const k=ALLK.find(x=>x.id===id);if(!k)return;const f=firstPhoto(k);det={k,list:[f],i:0,loading:true};drawDet();$('adet').hidden=false;$('adet').scrollTop=0;
 loadPh(k,[f.title]).then(l=>{if(det&&det.k.id===k.id){det.list=[f].concat(l);det.loading=false;drawDet(true)}})}
 function closeDet(){det=null;$('adet').hidden=true;$('adet').innerHTML=''}
 function drawDet(keepFocus){if(!det)return;const k=det.k,a=adj(k),ph=det.list[det.i]||det.list[0],tg=k.p!==undefined,car=CARS.find(c=>c.id===S.car)||CARS[0];
 const tip=(TIPS[k.id]?TIPS[k.id]+' ':'')+(TIPG[k.ic]||'');
-const cap=ph.page?`${escA(ph.cap)} · ${escA(ph.by||'onbekend')} · ${escA(ph.lic)} · <a href="${ph.page}" target="_blank" rel="noopener">Wikimedia Commons</a>${ph.spec?'':' · foto uit de omgeving'}`:`${escA(ph.cap)} (zie Foto-credits in het overzicht)`;
+const cap=ph.page?`${escA(ph.cap)} · ${escA(ph.by||'onbekend')} · ${escA(ph.lic)} · <a href="${ph.page}" target="_blank" rel="noopener">Wikimedia Commons</a>${ph.spec?'':' (foto uit de omgeving)'}`:`${escA(ph.cap)} (zie Foto-credits in het overzicht)`;
 $('adet').innerHTML=`<div class="dcard"><button class="dx" data-dclose aria-label="Sluiten">✕</button>
 <div class="dmain"><img src="${ph.src}" alt="${escA(k.n)}" referrerpolicy="no-referrer">${det.list.length>1?`<button class="dnav l" data-dnav="-1" aria-label="Vorige foto">‹</button><button class="dnav r" data-dnav="1" aria-label="Volgende foto">›</button>`:''}</div>
 <div class="dcap">${cap}${det.loading?' · meer foto\'s laden…':''}</div>
